@@ -1,0 +1,39 @@
+{
+  "name": "inertia_ai",
+  "version": "0.1.0",
+  "description": "Inertia CLI — autonomous AI software engineer terminal interface",
+  "author": "Khaled Bin Aziz (https://www.khaledbinaziz.com/)",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khaleedbinaziz1/inertia_cli.git"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "software-engineer",
+    "coding-agent",
+    "autonomous",
+    "cli",
+    "terminal",
+    "hermes",
+    "openclaw"
+  ],
+  "bin": {
+    "inertia_ai": "./bin/inertia.js",
+    "inertia": "./bin/inertia.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist/index.js",
+    "bin/inertia.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "start": "node dist/index.js"
+  }
+}
