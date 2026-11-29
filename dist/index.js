@@ -60833,6 +60833,59 @@ var Spinner = class {
   }
 };
 
+// src/ui/markdown.ts
+var MarkdownRenderer = class {
+  static render(markdown) {
+    const lines = markdown.split("\n");
+    const out = [];
+    let inCodeBlock = false;
+    let codeLanguage = "";
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.startsWith("```")) {
+        if (!inCodeBlock) {
+          inCodeBlock = true;
+          codeLanguage = line.slice(3).trim();
+          const langBadge = codeLanguage ? ` ${codeLanguage} ` : " code ";
+          out.push(UI.dim(`\u256D\u2500${langBadge}\u2500${"\u2500".repeat(Math.max(0, 50 - langBadge.length))}`));
+        } else {
+          inCodeBlock = false;
+          out.push(UI.dim(`\u2570${"\u2500".repeat(54)}`));
+        }
+        continue;
+      }
+      if (inCodeBlock) {
+        out.push(UI.dim("\u2502 ") + UI.cyan(line));
+        continue;
+      }
+      if (line.startsWith("### ")) {
+        out.push("\n  " + UI.bold(UI.blue("\u25AA " + line.slice(4))));
+      } else if (line.startsWith("## ")) {
+        out.push("\n  " + UI.bold(UI.cyan("\u25A0 " + line.slice(3))));
+      } else if (line.startsWith("# ")) {
+        out.push("\n  " + UI.bold(UI.magenta("\u2588 " + line.slice(2))));
+      } else if (line.startsWith("- ") || line.startsWith("* ")) {
+        out.push("    " + UI.cyan("\u2022") + " " + this.renderInline(line.slice(2)));
+      } else if (/^\d+\.\s/.test(line)) {
+        const match = line.match(/^(\d+\.)\s(.*)/);
+        out.push("    " + UI.yellow(match[1]) + " " + this.renderInline(match[2]));
+      } else if (line.startsWith("> ")) {
+        out.push("    " + UI.dim("\u2502 ") + UI.gray(this.renderInline(line.slice(2))));
+      } else if (line.trim().length === 0) {
+        out.push("");
+      } else {
+        out.push("  " + this.renderInline(line));
+      }
+    }
+    return out.join("\n");
+  }
+  static renderInline(text) {
+    let formatted = text.replace(/\*\*(.*?)\*\*/g, (_, m) => UI.bold(m));
+    formatted = formatted.replace(/`([^`]+)`/g, (_, m) => UI.yellow(m));
+    return formatted;
+  }
+};
+
 // src/ui/prompt.ts
 var readline2 = __toESM(require("node:readline/promises"));
 var import_node_process = require("node:process");
@@ -60957,14 +61010,16 @@ var CliRuntime = class {
       for (const fallbackModel of this.config.fallbackModels) {
         let fProvider = providerId;
         let fModel = fallbackModel;
-        if (fallbackModel.includes("/") && !fallbackModel.startsWith("http")) {
-          const parts = fallbackModel.split("/");
-          if (parts[0] === "anthropic" || parts[0] === "openai" || parts[0] === "deepseek" || parts[0] === "google" || parts[0] === "groq") {
-            fProvider = parts[0] === "google" ? "gemini" : parts[0];
-            fModel = parts.slice(1).join("/");
+        if (providerId !== "openrouter") {
+          if (fallbackModel.includes("/") && !fallbackModel.startsWith("http")) {
+            const parts = fallbackModel.split("/");
+            if (parts[0] === "anthropic" || parts[0] === "openai" || parts[0] === "deepseek" || parts[0] === "google" || parts[0] === "groq") {
+              fProvider = parts[0] === "google" ? "gemini" : parts[0];
+              fModel = parts.slice(1).join("/");
+            }
           }
         }
-        const fKey = ConfigManager.getKey(fProvider) || apiKey;
+        const fKey = fProvider === "openrouter" ? apiKey : ConfigManager.getKey(fProvider) || "";
         const preset = getPreset(fProvider);
         if (preset?.keyRequired && !fKey) continue;
         try {
@@ -61046,6 +61101,46 @@ var CliRuntime = class {
     const activeProvider = (this.config.provider || "openrouter").toLowerCase();
     const preset = getPreset(activeProvider);
     const hasKey = ConfigManager.getKey(activeProvider);
+    const trimmed = prompt.trim();
+    const isGreeting = /^(hi|hello|hey|greetings|howdy|good\s+(morning|afternoon|evening)|sup|yo)[\s!.]*$/i.test(trimmed);
+    const isAbout = /^(who are you|what can you do|help me|what is this|what are you)[\s?!.]*$/i.test(trimmed);
+    if (isGreeting) {
+      const greetingMsg = "Hey! I'm Otto, your Inertia autonomous software engineer.\n\nI'm ready to write code, plan features, run commands, or inspect this workspace. What would you like to build or work on today?";
+      console.log(`
+  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} \u276F
+`);
+      console.log(`  ${greetingMsg}
+`);
+      this.session.addTurn(prompt, greetingMsg, { inputTokens: 5, outputTokens: 30, costUsd: 0 });
+      return {
+        runId: "greeting",
+        success: true,
+        iterations: 1,
+        inputTokens: 5,
+        outputTokens: 30,
+        totalCostUsd: 0,
+        finalMessage: greetingMsg,
+        plan: []
+      };
+    }
+    if (isAbout) {
+      const aboutMsg = "I'm **Inertia (Otto)**, an autonomous software engineer in your terminal.\n\nHere is what I can do directly in your workspace:\n- **Build & Refactor**: Write files, add endpoints, or build whole apps\n- **Terminal & Tests**: Run bash commands, install packages, and fix failing tests\n- **Checkpoints**: Every turn creates a snapshot \u2014 run `/diff` or `/rollback` anytime\n- **Approvals**: I ask permission before destructive actions or file deletions\n\nWhat would you like to work on?";
+      console.log(`
+  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} \u276F
+`);
+      console.log(MarkdownRenderer.render(aboutMsg) + "\n");
+      this.session.addTurn(prompt, aboutMsg, { inputTokens: 10, outputTokens: 60, costUsd: 0 });
+      return {
+        runId: "about",
+        success: true,
+        iterations: 1,
+        inputTokens: 10,
+        outputTokens: 60,
+        totalCostUsd: 0,
+        finalMessage: aboutMsg,
+        plan: []
+      };
+    }
     if (preset?.keyRequired && !hasKey && activeProvider !== "mock") {
       console.log("\n" + UI.panel(
         "API KEY REQUIRED",
@@ -61217,10 +61312,16 @@ var CliRuntime = class {
       }
       throw err;
     } finally {
+      spinner.stop();
       process.removeListener("SIGINT", sigintHandler);
     }
     if (isStreamingText) {
       process.stdout.write("\n");
+    } else if (summary.finalMessage && !this.quiet) {
+      console.log(`
+  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} \u276F
+`);
+      console.log(MarkdownRenderer.render(summary.finalMessage) + "\n");
     }
     const durationMs = Date.now() - turnStartTime;
     const filesChangedCount = currentCp.files.size;
@@ -61242,11 +61343,145 @@ var CliRuntime = class {
   }
 };
 
+// src/commands/setup.ts
+async function runInteractiveSetupWizard() {
+  console.log("\n" + UI.panel(
+    "INERTIA INTERACTIVE SETUP WIZARD",
+    [
+      UI.bold("Welcome to Inertia (Otto)!"),
+      UI.dim("Configure your AI model and provider step-by-step (Hermes & OpenClaw style).")
+    ],
+    { color: "cyan", badge: "STEP-BY-STEP SETUP" }
+  ) + "\n");
+  console.log(UI.bold("Step 1: Choose your AI Provider\n"));
+  console.log(`  ${UI.cyan("[1]")} OpenRouter ${UI.dim("(Recommended: Claude, GPT-4o, DeepSeek, & Free models)")}`);
+  console.log(`  ${UI.cyan("[2]")} Google Gemini ${UI.dim("(Gemini 2.5 Flash, Gemini 1.5 Pro)")}`);
+  console.log(`  ${UI.cyan("[3]")} Anthropic ${UI.dim("(Claude 3.7 Sonnet, Claude 3.5 Haiku)")}`);
+  console.log(`  ${UI.cyan("[4]")} OpenAI ${UI.dim("(GPT-4o, o3-mini)")}`);
+  console.log(`  ${UI.cyan("[5]")} DeepSeek ${UI.dim("(DeepSeek V3, DeepSeek R1)")}`);
+  console.log(`  ${UI.cyan("[6]")} Groq ${UI.dim("(Ultra-fast Llama 3.3 inference)")}`);
+  console.log(`  ${UI.cyan("[7]")} Ollama / Local ${UI.dim("(100% offline on localhost:11434, zero keys needed)")}
+`);
+  const pChoice = await TerminalPrompt.ask("Select provider [1-7] (default: 1): ");
+  let provider = "openrouter";
+  if (pChoice === "2") provider = "gemini";
+  else if (pChoice === "3") provider = "anthropic";
+  else if (pChoice === "4") provider = "openai";
+  else if (pChoice === "5") provider = "deepseek";
+  else if (pChoice === "6") provider = "groq";
+  else if (pChoice === "7") provider = "ollama";
+  ConfigManager.set("provider", provider);
+  console.log(UI.success(`Selected provider: ${UI.bold(provider)}`));
+  if (provider !== "ollama" && provider !== "lmstudio") {
+    console.log(`
+${UI.bold(`Step 2: Enter your ${provider.toUpperCase()} API Key`)}`);
+    const currentKey = ConfigManager.getKey(provider);
+    if (currentKey) {
+      console.log(UI.dim(`  Current key: ${currentKey.slice(0, 8)}...${currentKey.slice(-4)}`));
+    }
+    const enteredKey = await TerminalPrompt.ask(`  Enter API key (press Enter to keep existing): `);
+    if (enteredKey) {
+      ConfigManager.setKey(provider, enteredKey.trim());
+      console.log(UI.success(`\u2714 Saved ${provider} API key.`));
+    } else if (!currentKey) {
+      console.log(UI.warn(`No key entered. You can set it later with: inertia config set-key ${provider} <key>`));
+    }
+  }
+  console.log(`
+${UI.bold("Step 3: Choose default model for " + provider)}
+`);
+  let modelOptions = [];
+  if (provider === "openrouter") {
+    modelOptions = [
+      { name: "anthropic/claude-sonnet-5-5", desc: "Top tier coding agent (Recommended)" },
+      { name: "deepseek/deepseek-chat", desc: "Fast, highly capable, very low cost" },
+      { name: "google/gemini-2.5-flash", desc: "Sub-second latency, huge context" },
+      { name: "openai/gpt-4o", desc: "OpenAI flagship model" },
+      { name: "nvidia/nemotron-3-ultra-550b-a55b:free", desc: "100% Free on OpenRouter" },
+      { name: "meta-llama/llama-3.3-70b-instruct:free", desc: "100% Free on OpenRouter" }
+    ];
+  } else if (provider === "gemini") {
+    modelOptions = [
+      { name: "gemini-2.5-flash", desc: "Latest high-speed multimodal" },
+      { name: "gemini-1.5-pro", desc: "Deep reasoning, 2M context" },
+      { name: "gemini-1.5-flash", desc: "Cost-effective" }
+    ];
+  } else if (provider === "anthropic") {
+    modelOptions = [
+      { name: "claude-3-7-sonnet-20250219", desc: "Anthropic flagship reasoning & coding" },
+      { name: "claude-3-5-sonnet-20241022", desc: "Industry benchmark for software engineering" },
+      { name: "claude-3-5-haiku-20241022", desc: "Fast lightweight model" }
+    ];
+  } else if (provider === "openai") {
+    modelOptions = [
+      { name: "gpt-4o", desc: "Standard flagship" },
+      { name: "gpt-4o-mini", desc: "Fast & economical" },
+      { name: "o3-mini", desc: "Advanced STEM reasoning" }
+    ];
+  } else if (provider === "deepseek") {
+    modelOptions = [
+      { name: "deepseek-chat", desc: "DeepSeek-V3 conversational & coding" },
+      { name: "deepseek-reasoner", desc: "DeepSeek-R1 chain-of-thought" }
+    ];
+  } else if (provider === "groq") {
+    modelOptions = [
+      { name: "llama-3.3-70b-versatile", desc: "Fastest 70B open model" },
+      { name: "llama-3.1-8b-instant", desc: "Ultra-fast sub-100ms" }
+    ];
+  } else {
+    modelOptions = [
+      { name: "llama3.3", desc: "Local 70B model" },
+      { name: "qwen2.5-coder:7b", desc: "Specialized local coding model" },
+      { name: "deepseek-r1:7b", desc: "Local reasoning model" }
+    ];
+  }
+  modelOptions.forEach((opt, idx) => {
+    console.log(`  ${UI.cyan(`[${idx + 1}]`)} ${UI.bold(opt.name)} ${UI.dim("\u2014 " + opt.desc)}`);
+  });
+  console.log(`  ${UI.cyan(`[${modelOptions.length + 1}]`)} Custom model name (type your own)
+`);
+  const mChoice = await TerminalPrompt.ask(`Select model [1-${modelOptions.length + 1}] (default: 1): `);
+  const mIndex = parseInt(mChoice, 10);
+  let chosenModel = modelOptions[0].name;
+  if (!isNaN(mIndex) && mIndex >= 1 && mIndex <= modelOptions.length) {
+    chosenModel = modelOptions[mIndex - 1].name;
+  } else if (mIndex === modelOptions.length + 1) {
+    const custom = await TerminalPrompt.ask("Enter custom model string: ");
+    if (custom) chosenModel = custom.trim();
+  }
+  ConfigManager.set("model", chosenModel);
+  if (provider === "openrouter") {
+    ConfigManager.set("fallbackModels", [
+      "deepseek/deepseek-chat",
+      "google/gemini-2.5-flash",
+      "openai/gpt-4o"
+    ]);
+  }
+  console.log("\n" + UI.panel(
+    "SETUP COMPLETE",
+    [
+      `Provider:  ${UI.bold(UI.cyan(provider))}`,
+      `Model:     ${UI.bold(UI.magenta(chosenModel))}`,
+      `Config:    ${UI.dim(ConfigManager.getPath())}`,
+      "",
+      UI.green("\u2714 You are ready to chat with Inertia!")
+    ],
+    { color: "green", badge: "READY" }
+  ) + "\n");
+}
+
 // src/commands/chat.ts
 async function runChatCommand(args) {
-  const config = ConfigManager.load();
+  let config = ConfigManager.load();
   if (args.model) config.model = args.model;
   if (args.provider) config.provider = args.provider;
+  const hasKey = ConfigManager.getKey(config.provider);
+  if (!hasKey && config.provider !== "ollama" && config.provider !== "lmstudio") {
+    await runInteractiveSetupWizard();
+    config = ConfigManager.load();
+    if (args.model) config.model = args.model;
+    if (args.provider) config.provider = args.provider;
+  }
   const session = new CliSession();
   const runtime = new CliRuntime({ config, session });
   console.clear();
@@ -61260,12 +61495,6 @@ async function runChatCommand(args) {
   ].join(UI.dim("  \u2022  "));
   console.log(`  ${statusLine}
 `);
-  const hasKey = ConfigManager.getKey(config.provider);
-  if (!hasKey && config.provider !== "ollama" && config.provider !== "lmstudio") {
-    console.log(UI.warn(`No API key configured for provider "${config.provider}".`));
-    console.log(UI.dim(`  Run: ${UI.yellow(`inertia config set-key ${config.provider} <your-key>`)} or set ${config.provider.toUpperCase()}_API_KEY.
-`));
-  }
   console.log(UI.dim(`  Type your instruction, or type ${UI.yellow("/help")} for Hermes/OpenClaw commands. (Ctrl+C to exit)
 `));
   while (true) {
@@ -61283,6 +61512,7 @@ async function runChatCommand(args) {
               "COMMAND CHEATSHEET",
               [
                 `${UI.yellow("/help")}             Show this command reference`,
+                `${UI.yellow("/setup")}            Run interactive step-by-step model & key wizard`,
                 `${UI.yellow("/plan")}             View the current multi-step execution plan`,
                 `${UI.yellow("/diff")}             View workspace file changes & git diff`,
                 `${UI.yellow("/rollback")}         Revert the last turn and restore previous files`,
@@ -61297,6 +61527,11 @@ async function runChatCommand(args) {
               ],
               { color: "cyan", badge: "HERMES + OPENCLAW" }
             ) + "\n");
+            continue;
+          }
+          case "setup": {
+            await runInteractiveSetupWizard();
+            config = ConfigManager.load();
             continue;
           }
           case "clear": {
@@ -61353,8 +61588,44 @@ async function runChatCommand(args) {
               ConfigManager.set("model", cmdArgs);
               console.log(UI.success(`Switched active model to ${UI.bold(cmdArgs)}`));
             } else {
-              console.log(UI.info(`Current model: ${UI.bold(config.model)} (Provider: ${config.provider})`));
-              console.log(UI.dim(`Usage: /model <model-name>`));
+              console.log("\n" + UI.panel(
+                "SWITCH ACTIVE MODEL",
+                [
+                  `Current Model:    ${UI.magenta(config.model)}`,
+                  `Current Provider: ${UI.cyan(config.provider)}`
+                ],
+                { color: "magenta", badge: "HERMES / OPENCLAW" }
+              ));
+              const popularModels = [
+                "anthropic/claude-sonnet-5-5",
+                "deepseek/deepseek-chat",
+                "google/gemini-2.5-flash",
+                "openai/gpt-4o",
+                "nvidia/nemotron-3-ultra-550b-a55b:free",
+                "meta-llama/llama-3.3-70b-instruct:free"
+              ];
+              console.log(UI.bold("\nPopular Models:"));
+              popularModels.forEach((m, i) => {
+                const marker = m === config.model ? UI.green("\u25CF (active)") : UI.dim("\u25CB");
+                console.log(`  ${UI.cyan(`[${i + 1}]`)} ${m.padEnd(42)} ${marker}`);
+              });
+              console.log(`  ${UI.cyan(`[${popularModels.length + 1}]`)} Custom model name
+`);
+              const chosen = await TerminalPrompt.ask(`Select model [1-${popularModels.length + 1}] or enter name: `);
+              if (chosen) {
+                const num = parseInt(chosen, 10);
+                let newModel = chosen;
+                if (!isNaN(num) && num >= 1 && num <= popularModels.length) {
+                  newModel = popularModels[num - 1];
+                } else if (num === popularModels.length + 1) {
+                  newModel = await TerminalPrompt.ask("Enter custom model string: ");
+                }
+                if (newModel) {
+                  config.model = newModel.trim();
+                  ConfigManager.set("model", config.model);
+                  console.log(UI.success(`Switched active model to ${UI.bold(config.model)}`));
+                }
+              }
             }
             continue;
           }
