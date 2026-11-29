@@ -56065,6 +56065,13 @@ No explanation, no markdown backticks, just the raw JSON array.`;
     return this.generateInitialPlan(prompt);
   }
   static generateInitialPlan(prompt) {
+    const trimmed = prompt.trim();
+    const isGreetingOrQuestion = /^(hi|hello|hey|greetings|howdy|good\s+(morning|afternoon|evening)|help|who|what|why|how|explain|can you explain)/i.test(trimmed);
+    if (isGreetingOrQuestion) {
+      return [
+        { id: "step_1", title: "Understand request and respond", description: "Address user inquiry directly.", status: "pending" }
+      ];
+    }
     const isNewApp = /build|create|make|setup|generate/i.test(prompt);
     const hasGitRepo = /github\.com|clone|repo/i.test(prompt);
     const isLaravel = /laravel|php\b|artisan/i.test(prompt);
@@ -59000,6 +59007,13 @@ ${outcome.note}` };
           if (chunk.content) {
             textBuffer += chunk.content;
             finalAssistantText += chunk.content;
+            await onEvent({
+              id: evtId("msg"),
+              run_id: config.runId,
+              type: "assistant_message",
+              timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+              payload: { content: chunk.content, iterations: iteration }
+            });
           }
           if (chunk.tool_progress) {
             for (const tp of chunk.tool_progress) {
@@ -60887,32 +60901,64 @@ var MarkdownRenderer = class {
 };
 
 // src/ui/prompt.ts
-var readline2 = __toESM(require("node:readline/promises"));
+var readline2 = __toESM(require("node:readline"));
 var import_node_process = require("node:process");
 var path8 = __toESM(require("node:path"));
+var SLASH_COMMANDS = [
+  "/help",
+  "/setup",
+  "/model",
+  "/plan",
+  "/diff",
+  "/rollback",
+  "/memory",
+  "/skills",
+  "/approval",
+  "/mcp",
+  "/cost",
+  "/stats",
+  "/clear",
+  "/exit",
+  "/quit"
+];
 var TerminalPrompt = class {
   static allowedActions = /* @__PURE__ */ new Set();
+  static rl = null;
+  static history = [];
+  static getOrCreateInterface() {
+    if (this.rl && !this.rl.closed) {
+      return this.rl;
+    }
+    this.rl = readline2.createInterface({
+      input: import_node_process.stdin,
+      output: import_node_process.stdout,
+      terminal: process.stdin.isTTY,
+      historySize: 200,
+      completer: (line) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("/")) {
+          const hits = SLASH_COMMANDS.filter((cmd) => cmd.startsWith(trimmed));
+          return [hits.length ? hits : SLASH_COMMANDS, trimmed];
+        }
+        return [[], line];
+      }
+    });
+    return this.rl;
+  }
   static async ask(promptText) {
     const cwdName = path8.basename(process.cwd());
-    const defaultPrompt = `
-${UI.dim(cwdName)} ${UI.chevron()} `;
+    const defaultPrompt = `${UI.bold(UI.cyan(cwdName))} ${UI.chevron()} `;
     const finalPrompt = promptText ?? defaultPrompt;
-    const rl = readline2.createInterface({ input: import_node_process.stdin, output: import_node_process.stdout });
-    const sigintHandler = () => {
-      rl.close();
-      console.log(UI.dim("\nGoodbye!"));
-      process.exit(0);
-    };
-    process.once("SIGINT", sigintHandler);
-    try {
-      const answer = await rl.question(finalPrompt);
-      return answer.trim();
-    } catch {
-      return "";
-    } finally {
-      process.removeListener("SIGINT", sigintHandler);
-      rl.close();
-    }
+    const rl = this.getOrCreateInterface();
+    return new Promise((resolve5) => {
+      rl.question(finalPrompt, (answer) => {
+        const trimmed = answer.trim();
+        if (trimmed && !this.history.includes(trimmed)) {
+          this.history.push(trimmed);
+        }
+        resolve5(trimmed);
+      });
+    });
   }
   static async confirm(question, defaultYes = true) {
     const hint = defaultYes ? "[Y/n]" : "[y/N]";
@@ -60953,6 +60999,12 @@ ${UI.dim(cwdName)} ${UI.chevron()} `;
     }
     console.log(UI.error(`Action declined by user.`));
     return false;
+  }
+  static close() {
+    if (this.rl) {
+      this.rl.close();
+      this.rl = null;
+    }
   }
   static resetAllowedActions() {
     this.allowedActions.clear();
@@ -61175,6 +61227,9 @@ var CliRuntime = class {
     let textBuffer = "";
     let isStreamingText = false;
     let toolCount = 0;
+    let hasShownInitialPlan = false;
+    let activeToolName = "";
+    let activeToolTarget = "";
     const abortCtrl = new AbortController();
     let wasAborted = false;
     const sigintHandler = () => {
@@ -61209,28 +61264,37 @@ var CliRuntime = class {
         if (this.quiet || wasAborted) return;
         switch (event.type) {
           case "plan_update": {
-            spinner.stop();
-            const stepLines = event.payload.steps.map((s, idx) => {
-              const num = `${idx + 1}.`;
-              if (s.status === "completed") {
-                return `  ${UI.check()} ${UI.dim(num)} ${UI.dim(s.title)}`;
-              } else if (s.status === "in_progress") {
-                return `  ${UI.circleDot()} ${UI.bold(num)} ${UI.bold(UI.cyan(s.title))}`;
-              } else {
-                return `  ${UI.circle()} ${UI.dim(num)} ${s.title}`;
+            if (!hasShownInitialPlan) {
+              spinner.stop();
+              const stepLines = event.payload.steps.map((s, idx) => {
+                const num = `${idx + 1}.`;
+                if (s.status === "completed") {
+                  return `  ${UI.check()} ${UI.dim(num)} ${UI.dim(s.title)}`;
+                } else if (s.status === "in_progress") {
+                  return `  ${UI.circleDot()} ${UI.bold(num)} ${UI.bold(UI.cyan(s.title))}`;
+                } else {
+                  return `  ${UI.circle()} ${UI.dim(num)} ${s.title}`;
+                }
+              });
+              console.log("\n" + UI.panel(
+                "EXECUTION PLAN",
+                stepLines,
+                { color: "cyan", badge: `${event.payload.steps.length} STEPS` }
+              ) + "\n");
+              hasShownInitialPlan = true;
+              spinner.start("Executing plan steps...");
+            } else {
+              const active = event.payload.steps.find((s) => s.status === "in_progress");
+              if (active) {
+                const idx = event.payload.steps.indexOf(active) + 1;
+                spinner.update(`[Step ${idx}/${event.payload.steps.length}] ${active.title}`);
               }
-            });
-            console.log("\n" + UI.panel(
-              "EXECUTION PLAN",
-              stepLines,
-              { color: "cyan", badge: `${event.payload.steps.length} STEPS` }
-            ) + "\n");
-            spinner.start("Executing plan steps...");
+            }
             break;
           }
           case "thought": {
-            if (event.payload.thought && !isStreamingText) {
-              spinner.update(UI.dim(event.payload.thought.slice(0, 50) + "..."));
+            if (!isStreamingText) {
+              spinner.update(UI.dim("Thinking & analyzing..."));
             }
             break;
           }
@@ -61246,15 +61310,17 @@ var CliRuntime = class {
             } catch {
               target = call.function.arguments.slice(0, 50);
             }
-            console.log(UI.toolCard(tool, String(target), "running"));
-            spinner.start(`Running ${tool}...`);
+            activeToolName = tool;
+            activeToolTarget = String(target);
+            spinner.start(`${tool} ${UI.dim(activeToolTarget)}`);
             break;
           }
           case "tool_end": {
             const res = event.payload.result;
             if (res.error) {
-              spinner.stop();
-              console.log(`    ${UI.cross()} ${UI.red(res.error.slice(0, 140))}`);
+              spinner.fail(`${activeToolName}: ${res.error.slice(0, 100)}`);
+            } else {
+              spinner.stop(`${activeToolName} ${activeToolTarget ? UI.dim(activeToolTarget) : ""}`, UI.check());
             }
             break;
           }
@@ -61270,7 +61336,7 @@ var CliRuntime = class {
             if (!isStreamingText) {
               spinner.stop();
               console.log(`
-  ${UI.bolt()} ${UI.bold(UI.cyan("Inertia"))} \u276F
+  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} \u276F
 `);
               isStreamingText = true;
             }
