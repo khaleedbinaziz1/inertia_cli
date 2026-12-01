@@ -10812,8 +10812,8 @@ var require_tokenizer = __commonJS({
       skipSpace();
       _base.state.start = _base.state.pos;
       if (_base.state.pos >= _base.input.length) {
-        const tokens = _base.state.tokens;
-        if (tokens.length >= 2 && tokens[tokens.length - 1].start >= _base.input.length && tokens[tokens.length - 2].start >= _base.input.length) {
+        const tokens2 = _base.state.tokens;
+        if (tokens2.length >= 2 && tokens2[tokens2.length - 1].start >= _base.input.length && tokens2[tokens2.length - 2].start >= _base.input.length) {
           _util.unexpected.call(void 0, "Unexpectedly reached the end of input.");
         }
         finishToken(_types.TokenType.eof);
@@ -11358,10 +11358,10 @@ var require_getImportExportSpecifierInfo = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _types = require_types();
-    function getImportExportSpecifierInfo(tokens, index = tokens.currentIndex()) {
+    function getImportExportSpecifierInfo(tokens2, index = tokens2.currentIndex()) {
       let endIndex = index + 1;
-      if (isSpecifierEnd(tokens, endIndex)) {
-        const name = tokens.identifierNameAtIndex(index);
+      if (isSpecifierEnd(tokens2, endIndex)) {
+        const name = tokens2.identifierNameAtIndex(index);
         return {
           isType: false,
           leftName: name,
@@ -11370,7 +11370,7 @@ var require_getImportExportSpecifierInfo = __commonJS({
         };
       }
       endIndex++;
-      if (isSpecifierEnd(tokens, endIndex)) {
+      if (isSpecifierEnd(tokens2, endIndex)) {
         return {
           isType: true,
           leftName: null,
@@ -11379,16 +11379,16 @@ var require_getImportExportSpecifierInfo = __commonJS({
         };
       }
       endIndex++;
-      if (isSpecifierEnd(tokens, endIndex)) {
+      if (isSpecifierEnd(tokens2, endIndex)) {
         return {
           isType: false,
-          leftName: tokens.identifierNameAtIndex(index),
-          rightName: tokens.identifierNameAtIndex(index + 2),
+          leftName: tokens2.identifierNameAtIndex(index),
+          rightName: tokens2.identifierNameAtIndex(index + 2),
           endIndex
         };
       }
       endIndex++;
-      if (isSpecifierEnd(tokens, endIndex)) {
+      if (isSpecifierEnd(tokens2, endIndex)) {
         return {
           isType: true,
           leftName: null,
@@ -11399,8 +11399,8 @@ var require_getImportExportSpecifierInfo = __commonJS({
       throw new Error(`Unexpected import/export specifier at ${index}`);
     }
     exports2.default = getImportExportSpecifierInfo;
-    function isSpecifierEnd(tokens, index) {
-      const token = tokens.tokens[index];
+    function isSpecifierEnd(tokens2, index) {
+      const token = tokens2.tokens[index];
       return token.type === _types.TokenType.braceR || token.type === _types.TokenType.comma;
     }
   }
@@ -11750,10 +11750,10 @@ var require_JSXTransformer = __commonJS({
       __init5() {
         this.cjsAutomaticModuleNameResolutions = {};
       }
-      constructor(rootTransformer, tokens, importProcessor, nameManager, options) {
+      constructor(rootTransformer, tokens2, importProcessor, nameManager, options) {
         super();
         this.rootTransformer = rootTransformer;
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.importProcessor = importProcessor;
         this.nameManager = nameManager;
         this.options = options;
@@ -12325,25 +12325,25 @@ var require_getNonTypeIdentifiers = __commonJS({
     var _JSXTransformer = require_JSXTransformer();
     var _getJSXPragmaInfo = require_getJSXPragmaInfo();
     var _getJSXPragmaInfo2 = _interopRequireDefault(_getJSXPragmaInfo);
-    function getNonTypeIdentifiers(tokens, options) {
+    function getNonTypeIdentifiers(tokens2, options) {
       const jsxPragmaInfo = _getJSXPragmaInfo2.default.call(void 0, options);
       const nonTypeIdentifiers = /* @__PURE__ */ new Set();
-      for (let i = 0; i < tokens.tokens.length; i++) {
-        const token = tokens.tokens[i];
+      for (let i = 0; i < tokens2.tokens.length; i++) {
+        const token = tokens2.tokens[i];
         if (token.type === _types.TokenType.name && !token.isType && (token.identifierRole === _tokenizer.IdentifierRole.Access || token.identifierRole === _tokenizer.IdentifierRole.ObjectShorthand || token.identifierRole === _tokenizer.IdentifierRole.ExportAccess) && !token.shadowsGlobal) {
-          nonTypeIdentifiers.add(tokens.identifierNameForToken(token));
+          nonTypeIdentifiers.add(tokens2.identifierNameForToken(token));
         }
         if (token.type === _types.TokenType.jsxTagStart) {
           nonTypeIdentifiers.add(jsxPragmaInfo.base);
         }
-        if (token.type === _types.TokenType.jsxTagStart && i + 1 < tokens.tokens.length && tokens.tokens[i + 1].type === _types.TokenType.jsxTagEnd) {
+        if (token.type === _types.TokenType.jsxTagStart && i + 1 < tokens2.tokens.length && tokens2.tokens[i + 1].type === _types.TokenType.jsxTagEnd) {
           nonTypeIdentifiers.add(jsxPragmaInfo.base);
           nonTypeIdentifiers.add(jsxPragmaInfo.fragmentBase);
         }
         if (token.type === _types.TokenType.jsxName && token.identifierRole === _tokenizer.IdentifierRole.Access) {
-          const identifierName = tokens.identifierNameForToken(token);
-          if (!_JSXTransformer.startsWithLowerCase.call(void 0, identifierName) || tokens.tokens[i + 1].type === _types.TokenType.dot) {
-            nonTypeIdentifiers.add(tokens.identifierNameForToken(token));
+          const identifierName = tokens2.identifierNameForToken(token);
+          if (!_JSXTransformer.startsWithLowerCase.call(void 0, identifierName) || tokens2.tokens[i + 1].type === _types.TokenType.dot) {
+            nonTypeIdentifiers.add(tokens2.identifierNameForToken(token));
           }
         }
       }
@@ -12383,10 +12383,10 @@ var require_CJSImportProcessor = __commonJS({
       __init5() {
         this.exportBindingsByLocalName = /* @__PURE__ */ new Map();
       }
-      constructor(nameManager, tokens, enableLegacyTypeScriptModuleInterop, options, isTypeScriptTransformEnabled, keepUnusedImports, helperManager) {
+      constructor(nameManager, tokens2, enableLegacyTypeScriptModuleInterop, options, isTypeScriptTransformEnabled, keepUnusedImports, helperManager) {
         ;
         this.nameManager = nameManager;
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.enableLegacyTypeScriptModuleInterop = enableLegacyTypeScriptModuleInterop;
         this.options = options;
         this.isTypeScriptTransformEnabled = isTypeScriptTransformEnabled;
@@ -14301,8 +14301,8 @@ var require_computeSourceMap = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _genmapping = require_gen_mapping_umd();
     var _charcodes = require_charcodes();
-    function computeSourceMap({ code: generatedCode, mappings: rawMappings }, filePath, options, source, tokens) {
-      const sourceColumns = computeSourceColumns(source, tokens);
+    function computeSourceMap({ code: generatedCode, mappings: rawMappings }, filePath, options, source, tokens2) {
+      const sourceColumns = computeSourceColumns(source, tokens2);
       const map = new (0, _genmapping.GenMapping)({ file: options.compiledFilename });
       let tokenIndex = 0;
       let currentMapping = rawMappings[0];
@@ -14337,16 +14337,16 @@ var require_computeSourceMap = __commonJS({
       return sourceMap;
     }
     exports2.default = computeSourceMap;
-    function computeSourceColumns(code, tokens) {
-      const sourceColumns = new Array(tokens.length);
+    function computeSourceColumns(code, tokens2) {
+      const sourceColumns = new Array(tokens2.length);
       let tokenIndex = 0;
-      let currentMapping = tokens[tokenIndex].start;
+      let currentMapping = tokens2[tokenIndex].start;
       let lineStart = 0;
       for (let i = 0; i < code.length; i++) {
         if (i === currentMapping) {
           sourceColumns[tokenIndex] = currentMapping - lineStart;
           tokenIndex++;
-          currentMapping = tokens[tokenIndex].start;
+          currentMapping = tokens2[tokenIndex].start;
         }
         if (code.charCodeAt(i) === _charcodes.charCodes.lineFeed) {
           lineStart = i + 1;
@@ -14553,26 +14553,26 @@ var require_identifyShadowedGlobals = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _tokenizer = require_tokenizer();
     var _types = require_types();
-    function identifyShadowedGlobals(tokens, scopes, globalNames) {
-      if (!hasShadowedGlobals(tokens, globalNames)) {
+    function identifyShadowedGlobals(tokens2, scopes, globalNames) {
+      if (!hasShadowedGlobals(tokens2, globalNames)) {
         return;
       }
-      markShadowedGlobals(tokens, scopes, globalNames);
+      markShadowedGlobals(tokens2, scopes, globalNames);
     }
     exports2.default = identifyShadowedGlobals;
-    function hasShadowedGlobals(tokens, globalNames) {
-      for (const token of tokens.tokens) {
-        if (token.type === _types.TokenType.name && !token.isType && _tokenizer.isNonTopLevelDeclaration.call(void 0, token) && globalNames.has(tokens.identifierNameForToken(token))) {
+    function hasShadowedGlobals(tokens2, globalNames) {
+      for (const token of tokens2.tokens) {
+        if (token.type === _types.TokenType.name && !token.isType && _tokenizer.isNonTopLevelDeclaration.call(void 0, token) && globalNames.has(tokens2.identifierNameForToken(token))) {
           return true;
         }
       }
       return false;
     }
     exports2.hasShadowedGlobals = hasShadowedGlobals;
-    function markShadowedGlobals(tokens, scopes, globalNames) {
+    function markShadowedGlobals(tokens2, scopes, globalNames) {
       const scopeStack = [];
       let scopeIndex = scopes.length - 1;
-      for (let i = tokens.tokens.length - 1; ; i--) {
+      for (let i = tokens2.tokens.length - 1; ; i--) {
         while (scopeStack.length > 0 && scopeStack[scopeStack.length - 1].startTokenIndex === i + 1) {
           scopeStack.pop();
         }
@@ -14583,11 +14583,11 @@ var require_identifyShadowedGlobals = __commonJS({
         if (i < 0) {
           break;
         }
-        const token = tokens.tokens[i];
-        const name = tokens.identifierNameForToken(token);
+        const token = tokens2.tokens[i];
+        const name = tokens2.identifierNameForToken(token);
         if (scopeStack.length > 1 && !token.isType && token.type === _types.TokenType.name && globalNames.has(name)) {
           if (_tokenizer.isBlockScopedDeclaration.call(void 0, token)) {
-            markShadowedForScope(scopeStack[scopeStack.length - 1], tokens, name);
+            markShadowedForScope(scopeStack[scopeStack.length - 1], tokens2, name);
           } else if (_tokenizer.isFunctionScopedDeclaration.call(void 0, token)) {
             let stackIndex = scopeStack.length - 1;
             while (stackIndex > 0 && !scopeStack[stackIndex].isFunctionScope) {
@@ -14596,7 +14596,7 @@ var require_identifyShadowedGlobals = __commonJS({
             if (stackIndex < 0) {
               throw new Error("Did not find parent function scope.");
             }
-            markShadowedForScope(scopeStack[stackIndex], tokens, name);
+            markShadowedForScope(scopeStack[stackIndex], tokens2, name);
           }
         }
       }
@@ -14604,10 +14604,10 @@ var require_identifyShadowedGlobals = __commonJS({
         throw new Error("Expected empty scope stack after processing file.");
       }
     }
-    function markShadowedForScope(scope, tokens, name) {
+    function markShadowedForScope(scope, tokens2, name) {
       for (let i = scope.startTokenIndex; i < scope.endTokenIndex; i++) {
-        const token = tokens.tokens[i];
-        if ((token.type === _types.TokenType.name || token.type === _types.TokenType.jsxName) && tokens.identifierNameForToken(token) === name) {
+        const token = tokens2.tokens[i];
+        if ((token.type === _types.TokenType.name || token.type === _types.TokenType.jsxName) && tokens2.identifierNameForToken(token) === name) {
           token.shadowsGlobal = true;
         }
       }
@@ -14621,9 +14621,9 @@ var require_getIdentifierNames = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _types = require_types();
-    function getIdentifierNames(code, tokens) {
+    function getIdentifierNames(code, tokens2) {
       const names = [];
-      for (const token of tokens) {
+      for (const token of tokens2) {
         if (token.type === _types.TokenType.name) {
           names.push(code.slice(token.start, token.end));
         }
@@ -14648,10 +14648,10 @@ var require_NameManager = __commonJS({
       __init() {
         this.usedNames = /* @__PURE__ */ new Set();
       }
-      constructor(code, tokens) {
+      constructor(code, tokens2) {
         ;
         _NameManager.prototype.__init.call(this);
-        this.usedNames = new Set(_getIdentifierNames2.default.call(void 0, code, tokens));
+        this.usedNames = new Set(_getIdentifierNames2.default.call(void 0, code, tokens2));
       }
       claimFreeName(name) {
         const newName = this.findFreeName(name);
@@ -20173,8 +20173,8 @@ var require_parser = __commonJS({
     var _base = require_base();
     var _index = require_traverser();
     var File2 = class {
-      constructor(tokens, scopes) {
-        this.tokens = tokens;
+      constructor(tokens2, scopes) {
+        this.tokens = tokens2;
         this.scopes = scopes;
       }
     };
@@ -20200,12 +20200,12 @@ var require_isAsyncOperation = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _keywords = require_keywords();
-    function isAsyncOperation(tokens) {
-      let index = tokens.currentIndex();
+    function isAsyncOperation(tokens2) {
+      let index = tokens2.currentIndex();
       let depth = 0;
-      const startToken = tokens.currentToken();
+      const startToken = tokens2.currentToken();
       do {
-        const token = tokens.tokens[index];
+        const token = tokens2.tokens[index];
         if (token.isOptionalChainStart) {
           depth++;
         }
@@ -20218,7 +20218,7 @@ var require_isAsyncOperation = __commonJS({
           return true;
         }
         index += 1;
-      } while (depth > 0 && index < tokens.tokens.length);
+      } while (depth > 0 && index < tokens2.tokens.length);
       return false;
     }
     exports2.default = isAsyncOperation;
@@ -20248,10 +20248,10 @@ var require_TokenProcessor = __commonJS({
       __init3() {
         this.tokenIndex = 0;
       }
-      constructor(code, tokens, isFlowEnabled, disableESTransforms, helperManager) {
+      constructor(code, tokens2, isFlowEnabled, disableESTransforms, helperManager) {
         ;
         this.code = code;
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.isFlowEnabled = isFlowEnabled;
         this.disableESTransforms = disableESTransforms;
         this.helperManager = helperManager;
@@ -20527,76 +20527,76 @@ var require_getClassInfo = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _keywords = require_keywords();
     var _types = require_types();
-    function getClassInfo(rootTransformer, tokens, nameManager, disableESTransforms) {
-      const snapshot = tokens.snapshot();
-      const headerInfo = processClassHeader(tokens);
+    function getClassInfo(rootTransformer, tokens2, nameManager, disableESTransforms) {
+      const snapshot = tokens2.snapshot();
+      const headerInfo = processClassHeader(tokens2);
       let constructorInitializerStatements = [];
       const instanceInitializerNames = [];
       const staticInitializerNames = [];
       let constructorInsertPos = null;
       const fields = [];
       const rangesToRemove = [];
-      const classContextId = tokens.currentToken().contextId;
+      const classContextId = tokens2.currentToken().contextId;
       if (classContextId == null) {
         throw new Error("Expected non-null class context ID on class open-brace.");
       }
-      tokens.nextToken();
-      while (!tokens.matchesContextIdAndLabel(_types.TokenType.braceR, classContextId)) {
-        if (tokens.matchesContextual(_keywords.ContextualKeyword._constructor) && !tokens.currentToken().isType) {
-          ({ constructorInitializerStatements, constructorInsertPos } = processConstructor(tokens));
-        } else if (tokens.matches1(_types.TokenType.semi)) {
+      tokens2.nextToken();
+      while (!tokens2.matchesContextIdAndLabel(_types.TokenType.braceR, classContextId)) {
+        if (tokens2.matchesContextual(_keywords.ContextualKeyword._constructor) && !tokens2.currentToken().isType) {
+          ({ constructorInitializerStatements, constructorInsertPos } = processConstructor(tokens2));
+        } else if (tokens2.matches1(_types.TokenType.semi)) {
           if (!disableESTransforms) {
-            rangesToRemove.push({ start: tokens.currentIndex(), end: tokens.currentIndex() + 1 });
+            rangesToRemove.push({ start: tokens2.currentIndex(), end: tokens2.currentIndex() + 1 });
           }
-          tokens.nextToken();
-        } else if (tokens.currentToken().isType) {
-          tokens.nextToken();
+          tokens2.nextToken();
+        } else if (tokens2.currentToken().isType) {
+          tokens2.nextToken();
         } else {
-          const statementStartIndex = tokens.currentIndex();
+          const statementStartIndex = tokens2.currentIndex();
           let isStatic = false;
           let isESPrivate = false;
           let isDeclareOrAbstract = false;
-          while (isAccessModifier(tokens.currentToken())) {
-            if (tokens.matches1(_types.TokenType._static)) {
+          while (isAccessModifier(tokens2.currentToken())) {
+            if (tokens2.matches1(_types.TokenType._static)) {
               isStatic = true;
             }
-            if (tokens.matches1(_types.TokenType.hash)) {
+            if (tokens2.matches1(_types.TokenType.hash)) {
               isESPrivate = true;
             }
-            if (tokens.matches1(_types.TokenType._declare) || tokens.matches1(_types.TokenType._abstract)) {
+            if (tokens2.matches1(_types.TokenType._declare) || tokens2.matches1(_types.TokenType._abstract)) {
               isDeclareOrAbstract = true;
             }
-            tokens.nextToken();
+            tokens2.nextToken();
           }
-          if (isStatic && tokens.matches1(_types.TokenType.braceL)) {
-            skipToNextClassElement(tokens, classContextId);
+          if (isStatic && tokens2.matches1(_types.TokenType.braceL)) {
+            skipToNextClassElement(tokens2, classContextId);
             continue;
           }
           if (isESPrivate) {
-            skipToNextClassElement(tokens, classContextId);
+            skipToNextClassElement(tokens2, classContextId);
             continue;
           }
-          if (tokens.matchesContextual(_keywords.ContextualKeyword._constructor) && !tokens.currentToken().isType) {
-            ({ constructorInitializerStatements, constructorInsertPos } = processConstructor(tokens));
+          if (tokens2.matchesContextual(_keywords.ContextualKeyword._constructor) && !tokens2.currentToken().isType) {
+            ({ constructorInitializerStatements, constructorInsertPos } = processConstructor(tokens2));
             continue;
           }
-          const nameStartIndex = tokens.currentIndex();
-          skipFieldName(tokens);
-          if (tokens.matches1(_types.TokenType.lessThan) || tokens.matches1(_types.TokenType.parenL)) {
-            skipToNextClassElement(tokens, classContextId);
+          const nameStartIndex = tokens2.currentIndex();
+          skipFieldName(tokens2);
+          if (tokens2.matches1(_types.TokenType.lessThan) || tokens2.matches1(_types.TokenType.parenL)) {
+            skipToNextClassElement(tokens2, classContextId);
             continue;
           }
-          while (tokens.currentToken().isType) {
-            tokens.nextToken();
+          while (tokens2.currentToken().isType) {
+            tokens2.nextToken();
           }
-          if (tokens.matches1(_types.TokenType.eq)) {
-            const equalsIndex = tokens.currentIndex();
-            const valueEnd = tokens.currentToken().rhsEndIndex;
+          if (tokens2.matches1(_types.TokenType.eq)) {
+            const equalsIndex = tokens2.currentIndex();
+            const valueEnd = tokens2.currentToken().rhsEndIndex;
             if (valueEnd == null) {
               throw new Error("Expected rhsEndIndex on class field assignment.");
             }
-            tokens.nextToken();
-            while (tokens.currentIndex() < valueEnd) {
+            tokens2.nextToken();
+            while (tokens2.currentIndex() < valueEnd) {
               rootTransformer.processToken();
             }
             let initializerName;
@@ -20611,14 +20611,14 @@ var require_getClassInfo = __commonJS({
               initializerName,
               equalsIndex,
               start: nameStartIndex,
-              end: tokens.currentIndex()
+              end: tokens2.currentIndex()
             });
           } else if (!disableESTransforms || isDeclareOrAbstract) {
-            rangesToRemove.push({ start: statementStartIndex, end: tokens.currentIndex() });
+            rangesToRemove.push({ start: statementStartIndex, end: tokens2.currentIndex() });
           }
         }
       }
-      tokens.restoreToSnapshot(snapshot);
+      tokens2.restoreToSnapshot(snapshot);
       if (disableESTransforms) {
         return {
           headerInfo,
@@ -20642,17 +20642,17 @@ var require_getClassInfo = __commonJS({
       }
     }
     exports2.default = getClassInfo;
-    function skipToNextClassElement(tokens, classContextId) {
-      tokens.nextToken();
-      while (tokens.currentToken().contextId !== classContextId) {
-        tokens.nextToken();
+    function skipToNextClassElement(tokens2, classContextId) {
+      tokens2.nextToken();
+      while (tokens2.currentToken().contextId !== classContextId) {
+        tokens2.nextToken();
       }
-      while (isAccessModifier(tokens.tokenAtRelativeIndex(-1))) {
-        tokens.previousToken();
+      while (isAccessModifier(tokens2.tokenAtRelativeIndex(-1))) {
+        tokens2.previousToken();
       }
     }
-    function processClassHeader(tokens) {
-      const classToken = tokens.currentToken();
+    function processClassHeader(tokens2) {
+      const classToken = tokens2.currentToken();
       const contextId = classToken.contextId;
       if (contextId == null) {
         throw new Error("Expected context ID on class token.");
@@ -20663,66 +20663,66 @@ var require_getClassInfo = __commonJS({
       }
       let className = null;
       let hasSuperclass = false;
-      tokens.nextToken();
-      if (tokens.matches1(_types.TokenType.name)) {
-        className = tokens.identifierName();
+      tokens2.nextToken();
+      if (tokens2.matches1(_types.TokenType.name)) {
+        className = tokens2.identifierName();
       }
-      while (!tokens.matchesContextIdAndLabel(_types.TokenType.braceL, contextId)) {
-        if (tokens.matches1(_types.TokenType._extends) && !tokens.currentToken().isType) {
+      while (!tokens2.matchesContextIdAndLabel(_types.TokenType.braceL, contextId)) {
+        if (tokens2.matches1(_types.TokenType._extends) && !tokens2.currentToken().isType) {
           hasSuperclass = true;
         }
-        tokens.nextToken();
+        tokens2.nextToken();
       }
       return { isExpression, className, hasSuperclass };
     }
-    function processConstructor(tokens) {
+    function processConstructor(tokens2) {
       const constructorInitializerStatements = [];
-      tokens.nextToken();
-      const constructorContextId = tokens.currentToken().contextId;
+      tokens2.nextToken();
+      const constructorContextId = tokens2.currentToken().contextId;
       if (constructorContextId == null) {
         throw new Error("Expected context ID on open-paren starting constructor params.");
       }
-      while (!tokens.matchesContextIdAndLabel(_types.TokenType.parenR, constructorContextId)) {
-        if (tokens.currentToken().contextId === constructorContextId) {
-          tokens.nextToken();
-          if (isAccessModifier(tokens.currentToken())) {
-            tokens.nextToken();
-            while (isAccessModifier(tokens.currentToken())) {
-              tokens.nextToken();
+      while (!tokens2.matchesContextIdAndLabel(_types.TokenType.parenR, constructorContextId)) {
+        if (tokens2.currentToken().contextId === constructorContextId) {
+          tokens2.nextToken();
+          if (isAccessModifier(tokens2.currentToken())) {
+            tokens2.nextToken();
+            while (isAccessModifier(tokens2.currentToken())) {
+              tokens2.nextToken();
             }
-            const token = tokens.currentToken();
+            const token = tokens2.currentToken();
             if (token.type !== _types.TokenType.name) {
               throw new Error("Expected identifier after access modifiers in constructor arg.");
             }
-            const name = tokens.identifierNameForToken(token);
+            const name = tokens2.identifierNameForToken(token);
             constructorInitializerStatements.push(`this.${name} = ${name}`);
           }
         } else {
-          tokens.nextToken();
+          tokens2.nextToken();
         }
       }
-      tokens.nextToken();
-      while (tokens.currentToken().isType) {
-        tokens.nextToken();
+      tokens2.nextToken();
+      while (tokens2.currentToken().isType) {
+        tokens2.nextToken();
       }
-      let constructorInsertPos = tokens.currentIndex();
+      let constructorInsertPos = tokens2.currentIndex();
       let foundSuperCall = false;
-      while (!tokens.matchesContextIdAndLabel(_types.TokenType.braceR, constructorContextId)) {
-        if (!foundSuperCall && tokens.matches2(_types.TokenType._super, _types.TokenType.parenL)) {
-          tokens.nextToken();
-          const superCallContextId = tokens.currentToken().contextId;
+      while (!tokens2.matchesContextIdAndLabel(_types.TokenType.braceR, constructorContextId)) {
+        if (!foundSuperCall && tokens2.matches2(_types.TokenType._super, _types.TokenType.parenL)) {
+          tokens2.nextToken();
+          const superCallContextId = tokens2.currentToken().contextId;
           if (superCallContextId == null) {
             throw new Error("Expected a context ID on the super call");
           }
-          while (!tokens.matchesContextIdAndLabel(_types.TokenType.parenR, superCallContextId)) {
-            tokens.nextToken();
+          while (!tokens2.matchesContextIdAndLabel(_types.TokenType.parenR, superCallContextId)) {
+            tokens2.nextToken();
           }
-          constructorInsertPos = tokens.currentIndex();
+          constructorInsertPos = tokens2.currentIndex();
           foundSuperCall = true;
         }
-        tokens.nextToken();
+        tokens2.nextToken();
       }
-      tokens.nextToken();
+      tokens2.nextToken();
       return { constructorInitializerStatements, constructorInsertPos };
     }
     function isAccessModifier(token) {
@@ -20744,19 +20744,19 @@ var require_getClassInfo = __commonJS({
         _types.TokenType.hash
       ].includes(token.type);
     }
-    function skipFieldName(tokens) {
-      if (tokens.matches1(_types.TokenType.bracketL)) {
-        const startToken = tokens.currentToken();
+    function skipFieldName(tokens2) {
+      if (tokens2.matches1(_types.TokenType.bracketL)) {
+        const startToken = tokens2.currentToken();
         const classContextId = startToken.contextId;
         if (classContextId == null) {
           throw new Error("Expected class context ID on computed name open bracket.");
         }
-        while (!tokens.matchesContextIdAndLabel(_types.TokenType.bracketR, classContextId)) {
-          tokens.nextToken();
+        while (!tokens2.matchesContextIdAndLabel(_types.TokenType.bracketR, classContextId)) {
+          tokens2.nextToken();
         }
-        tokens.nextToken();
+        tokens2.nextToken();
       } else {
-        tokens.nextToken();
+        tokens2.nextToken();
       }
     }
   }
@@ -20768,19 +20768,19 @@ var require_elideImportEquals = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _types = require_types();
-    function elideImportEquals(tokens) {
-      tokens.removeInitialToken();
-      tokens.removeToken();
-      tokens.removeToken();
-      tokens.removeToken();
-      if (tokens.matches1(_types.TokenType.parenL)) {
-        tokens.removeToken();
-        tokens.removeToken();
-        tokens.removeToken();
+    function elideImportEquals(tokens2) {
+      tokens2.removeInitialToken();
+      tokens2.removeToken();
+      tokens2.removeToken();
+      tokens2.removeToken();
+      if (tokens2.matches1(_types.TokenType.parenL)) {
+        tokens2.removeToken();
+        tokens2.removeToken();
+        tokens2.removeToken();
       } else {
-        while (tokens.matches1(_types.TokenType.dot)) {
-          tokens.removeToken();
-          tokens.removeToken();
+        while (tokens2.matches1(_types.TokenType.dot)) {
+          tokens2.removeToken();
+          tokens2.removeToken();
         }
       }
     }
@@ -20800,16 +20800,16 @@ var require_getDeclarationInfo = __commonJS({
       valueDeclarations: /* @__PURE__ */ new Set()
     };
     exports2.EMPTY_DECLARATION_INFO = EMPTY_DECLARATION_INFO;
-    function getDeclarationInfo(tokens) {
+    function getDeclarationInfo(tokens2) {
       const typeDeclarations = /* @__PURE__ */ new Set();
       const valueDeclarations = /* @__PURE__ */ new Set();
-      for (let i = 0; i < tokens.tokens.length; i++) {
-        const token = tokens.tokens[i];
+      for (let i = 0; i < tokens2.tokens.length; i++) {
+        const token = tokens2.tokens[i];
         if (token.type === _types.TokenType.name && _tokenizer.isTopLevelDeclaration.call(void 0, token)) {
           if (token.isType) {
-            typeDeclarations.add(tokens.identifierNameForToken(token));
+            typeDeclarations.add(tokens2.identifierNameForToken(token));
           } else {
-            valueDeclarations.add(tokens.identifierNameForToken(token));
+            valueDeclarations.add(tokens2.identifierNameForToken(token));
           }
         }
       }
@@ -20826,12 +20826,12 @@ var require_isExportFrom = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _keywords = require_keywords();
     var _types = require_types();
-    function isExportFrom(tokens) {
-      let closeBraceIndex = tokens.currentIndex();
-      while (!tokens.matches1AtIndex(closeBraceIndex, _types.TokenType.braceR)) {
+    function isExportFrom(tokens2) {
+      let closeBraceIndex = tokens2.currentIndex();
+      while (!tokens2.matches1AtIndex(closeBraceIndex, _types.TokenType.braceR)) {
         closeBraceIndex++;
       }
-      return tokens.matchesContextualAtIndex(closeBraceIndex + 1, _keywords.ContextualKeyword._from) && tokens.matches1AtIndex(closeBraceIndex + 2, _types.TokenType.string);
+      return tokens2.matchesContextualAtIndex(closeBraceIndex + 1, _keywords.ContextualKeyword._from) && tokens2.matches1AtIndex(closeBraceIndex + 2, _types.TokenType.string);
     }
     exports2.default = isExportFrom;
   }
@@ -20844,12 +20844,12 @@ var require_removeMaybeImportAttributes = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _keywords = require_keywords();
     var _types = require_types();
-    function removeMaybeImportAttributes(tokens) {
-      if (tokens.matches2(_types.TokenType._with, _types.TokenType.braceL) || tokens.matches2(_types.TokenType.name, _types.TokenType.braceL) && tokens.matchesContextual(_keywords.ContextualKeyword._assert)) {
-        tokens.removeToken();
-        tokens.removeToken();
-        tokens.removeBalancedCode();
-        tokens.removeToken();
+    function removeMaybeImportAttributes(tokens2) {
+      if (tokens2.matches2(_types.TokenType._with, _types.TokenType.braceL) || tokens2.matches2(_types.TokenType.name, _types.TokenType.braceL) && tokens2.matchesContextual(_keywords.ContextualKeyword._assert)) {
+        tokens2.removeToken();
+        tokens2.removeToken();
+        tokens2.removeBalancedCode();
+        tokens2.removeToken();
       }
     }
     exports2.removeMaybeImportAttributes = removeMaybeImportAttributes;
@@ -20862,23 +20862,23 @@ var require_shouldElideDefaultExport = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     var _types = require_types();
-    function shouldElideDefaultExport(isTypeScriptTransformEnabled, keepUnusedImports, tokens, declarationInfo) {
+    function shouldElideDefaultExport(isTypeScriptTransformEnabled, keepUnusedImports, tokens2, declarationInfo) {
       if (!isTypeScriptTransformEnabled || keepUnusedImports) {
         return false;
       }
-      const exportToken = tokens.currentToken();
+      const exportToken = tokens2.currentToken();
       if (exportToken.rhsEndIndex == null) {
         throw new Error("Expected non-null rhsEndIndex on export token.");
       }
-      const numTokens = exportToken.rhsEndIndex - tokens.currentIndex();
-      if (numTokens !== 3 && !(numTokens === 4 && tokens.matches1AtIndex(exportToken.rhsEndIndex - 1, _types.TokenType.semi))) {
+      const numTokens = exportToken.rhsEndIndex - tokens2.currentIndex();
+      if (numTokens !== 3 && !(numTokens === 4 && tokens2.matches1AtIndex(exportToken.rhsEndIndex - 1, _types.TokenType.semi))) {
         return false;
       }
-      const identifierToken = tokens.tokenAtRelativeIndex(2);
+      const identifierToken = tokens2.tokenAtRelativeIndex(2);
       if (identifierToken.type !== _types.TokenType.name) {
         return false;
       }
-      const exportedName = tokens.identifierNameForToken(identifierToken);
+      const exportedName = tokens2.identifierNameForToken(identifierToken);
       return declarationInfo.typeDeclarations.has(exportedName) && !declarationInfo.valueDeclarations.has(exportedName);
     }
     exports2.default = shouldElideDefaultExport;
@@ -20919,10 +20919,10 @@ var require_CJSImportTransformer = __commonJS({
       __init3() {
         this.hadDefaultExport = false;
       }
-      constructor(rootTransformer, tokens, importProcessor, nameManager, helperManager, reactHotLoaderTransformer, enableLegacyBabel5ModuleInterop, enableLegacyTypeScriptModuleInterop, isTypeScriptTransformEnabled, isFlowTransformEnabled, preserveDynamicImport, keepUnusedImports) {
+      constructor(rootTransformer, tokens2, importProcessor, nameManager, helperManager, reactHotLoaderTransformer, enableLegacyBabel5ModuleInterop, enableLegacyTypeScriptModuleInterop, isTypeScriptTransformEnabled, isFlowTransformEnabled, preserveDynamicImport, keepUnusedImports) {
         super();
         this.rootTransformer = rootTransformer;
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.importProcessor = importProcessor;
         this.nameManager = nameManager;
         this.helperManager = helperManager;
@@ -20937,7 +20937,7 @@ var require_CJSImportTransformer = __commonJS({
         _CJSImportTransformer.prototype.__init2.call(this);
         _CJSImportTransformer.prototype.__init3.call(this);
         ;
-        this.declarationInfo = isTypeScriptTransformEnabled ? _getDeclarationInfo2.default.call(void 0, tokens) : _getDeclarationInfo.EMPTY_DECLARATION_INFO;
+        this.declarationInfo = isTypeScriptTransformEnabled ? _getDeclarationInfo2.default.call(void 0, tokens2) : _getDeclarationInfo.EMPTY_DECLARATION_INFO;
       }
       getPrefixCode() {
         let prefix = "";
@@ -21665,9 +21665,9 @@ var require_ESMImportTransformer = __commonJS({
     var _Transformer = require_Transformer();
     var _Transformer2 = _interopRequireDefault(_Transformer);
     var ESMImportTransformer = class extends _Transformer2.default {
-      constructor(tokens, nameManager, helperManager, reactHotLoaderTransformer, isTypeScriptTransformEnabled, isFlowTransformEnabled, keepUnusedImports, options) {
+      constructor(tokens2, nameManager, helperManager, reactHotLoaderTransformer, isTypeScriptTransformEnabled, isFlowTransformEnabled, keepUnusedImports, options) {
         super();
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.nameManager = nameManager;
         this.helperManager = helperManager;
         this.reactHotLoaderTransformer = reactHotLoaderTransformer;
@@ -21675,8 +21675,8 @@ var require_ESMImportTransformer = __commonJS({
         this.isFlowTransformEnabled = isFlowTransformEnabled;
         this.keepUnusedImports = keepUnusedImports;
         ;
-        this.nonTypeIdentifiers = isTypeScriptTransformEnabled && !keepUnusedImports ? _getNonTypeIdentifiers.getNonTypeIdentifiers.call(void 0, tokens, options) : /* @__PURE__ */ new Set();
-        this.declarationInfo = isTypeScriptTransformEnabled && !keepUnusedImports ? _getDeclarationInfo2.default.call(void 0, tokens) : _getDeclarationInfo.EMPTY_DECLARATION_INFO;
+        this.nonTypeIdentifiers = isTypeScriptTransformEnabled && !keepUnusedImports ? _getNonTypeIdentifiers.getNonTypeIdentifiers.call(void 0, tokens2, options) : /* @__PURE__ */ new Set();
+        this.declarationInfo = isTypeScriptTransformEnabled && !keepUnusedImports ? _getDeclarationInfo2.default.call(void 0, tokens2) : _getDeclarationInfo.EMPTY_DECLARATION_INFO;
         this.injectCreateRequireForImportRequire = Boolean(options.injectCreateRequireForImportRequire);
       }
       process() {
@@ -21957,10 +21957,10 @@ var require_FlowTransformer = __commonJS({
     var _Transformer = require_Transformer();
     var _Transformer2 = _interopRequireDefault(_Transformer);
     var FlowTransformer = class extends _Transformer2.default {
-      constructor(rootTransformer, tokens, isImportsTransformEnabled) {
+      constructor(rootTransformer, tokens2, isImportsTransformEnabled) {
         super();
         this.rootTransformer = rootTransformer;
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.isImportsTransformEnabled = isImportsTransformEnabled;
         ;
       }
@@ -22150,10 +22150,10 @@ var require_JestHoistTransformer = __commonJS({
       __init() {
         this.hoistedFunctionNames = [];
       }
-      constructor(rootTransformer, tokens, nameManager, importProcessor) {
+      constructor(rootTransformer, tokens2, nameManager, importProcessor) {
         super();
         this.rootTransformer = rootTransformer;
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.nameManager = nameManager;
         this.importProcessor = importProcessor;
         _JestHoistTransformer.prototype.__init.call(this);
@@ -22230,9 +22230,9 @@ var require_NumericSeparatorTransformer = __commonJS({
     var _Transformer = require_Transformer();
     var _Transformer2 = _interopRequireDefault(_Transformer);
     var NumericSeparatorTransformer = class extends _Transformer2.default {
-      constructor(tokens) {
+      constructor(tokens2) {
         super();
-        this.tokens = tokens;
+        this.tokens = tokens2;
         ;
       }
       process() {
@@ -22262,9 +22262,9 @@ var require_OptionalCatchBindingTransformer = __commonJS({
     var _Transformer = require_Transformer();
     var _Transformer2 = _interopRequireDefault(_Transformer);
     var OptionalCatchBindingTransformer = class extends _Transformer2.default {
-      constructor(tokens, nameManager) {
+      constructor(tokens2, nameManager) {
         super();
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.nameManager = nameManager;
         ;
       }
@@ -22293,9 +22293,9 @@ var require_OptionalChainingNullishTransformer = __commonJS({
     var _Transformer = require_Transformer();
     var _Transformer2 = _interopRequireDefault(_Transformer);
     var OptionalChainingNullishTransformer = class extends _Transformer2.default {
-      constructor(tokens, nameManager) {
+      constructor(tokens2, nameManager) {
         super();
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.nameManager = nameManager;
         ;
       }
@@ -22432,10 +22432,10 @@ var require_ReactDisplayNameTransformer = __commonJS({
     var _Transformer = require_Transformer();
     var _Transformer2 = _interopRequireDefault(_Transformer);
     var ReactDisplayNameTransformer = class extends _Transformer2.default {
-      constructor(rootTransformer, tokens, importProcessor, options) {
+      constructor(rootTransformer, tokens2, importProcessor, options) {
         super();
         this.rootTransformer = rootTransformer;
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.importProcessor = importProcessor;
         this.options = options;
         ;
@@ -22562,9 +22562,9 @@ var require_ReactHotLoaderTransformer = __commonJS({
       __init() {
         this.extractedDefaultExportName = null;
       }
-      constructor(tokens, filePath) {
+      constructor(tokens2, filePath) {
         super();
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.filePath = filePath;
         _ReactHotLoaderTransformer.prototype.__init.call(this);
         ;
@@ -22708,10 +22708,10 @@ var require_TypeScriptTransformer = __commonJS({
     var _Transformer = require_Transformer();
     var _Transformer2 = _interopRequireDefault(_Transformer);
     var TypeScriptTransformer = class extends _Transformer2.default {
-      constructor(rootTransformer, tokens, isImportsTransformEnabled) {
+      constructor(rootTransformer, tokens2, isImportsTransformEnabled) {
         super();
         this.rootTransformer = rootTransformer;
-        this.tokens = tokens;
+        this.tokens = tokens2;
         this.isImportsTransformEnabled = isImportsTransformEnabled;
         ;
       }
@@ -23432,17 +23432,17 @@ var require_formatTokens = __commonJS({
     var _linesandcolumns = require_build();
     var _linesandcolumns2 = _interopRequireDefault(_linesandcolumns);
     var _types = require_types();
-    function formatTokens(code, tokens) {
-      if (tokens.length === 0) {
+    function formatTokens(code, tokens2) {
+      if (tokens2.length === 0) {
         return "";
       }
-      const tokenKeys = Object.keys(tokens[0]).filter(
+      const tokenKeys = Object.keys(tokens2[0]).filter(
         (k) => k !== "type" && k !== "value" && k !== "start" && k !== "end" && k !== "loc"
       );
-      const typeKeys = Object.keys(tokens[0].type).filter((k) => k !== "label" && k !== "keyword");
+      const typeKeys = Object.keys(tokens2[0].type).filter((k) => k !== "label" && k !== "keyword");
       const headings = ["Location", "Label", "Raw", ...tokenKeys, ...typeKeys];
       const lines = new (0, _linesandcolumns2.default)(code);
-      const rows = [headings, ...tokens.map(getTokenComponents)];
+      const rows = [headings, ...tokens2.map(getTokenComponents)];
       const padding = headings.map(() => 0);
       for (const components of rows) {
         for (let i = 0; i < components.length; i++) {
@@ -23505,56 +23505,56 @@ var require_getTSImportedNames = __commonJS({
     var _types = require_types();
     var _getImportExportSpecifierInfo = require_getImportExportSpecifierInfo();
     var _getImportExportSpecifierInfo2 = _interopRequireDefault(_getImportExportSpecifierInfo);
-    function getTSImportedNames(tokens) {
+    function getTSImportedNames(tokens2) {
       const importedNames = /* @__PURE__ */ new Set();
-      for (let i = 0; i < tokens.tokens.length; i++) {
-        if (tokens.matches1AtIndex(i, _types.TokenType._import) && !tokens.matches3AtIndex(i, _types.TokenType._import, _types.TokenType.name, _types.TokenType.eq)) {
-          collectNamesForImport(tokens, i, importedNames);
+      for (let i = 0; i < tokens2.tokens.length; i++) {
+        if (tokens2.matches1AtIndex(i, _types.TokenType._import) && !tokens2.matches3AtIndex(i, _types.TokenType._import, _types.TokenType.name, _types.TokenType.eq)) {
+          collectNamesForImport(tokens2, i, importedNames);
         }
       }
       return importedNames;
     }
     exports2.default = getTSImportedNames;
-    function collectNamesForImport(tokens, index, importedNames) {
+    function collectNamesForImport(tokens2, index, importedNames) {
       index++;
-      if (tokens.matches1AtIndex(index, _types.TokenType.parenL)) {
+      if (tokens2.matches1AtIndex(index, _types.TokenType.parenL)) {
         return;
       }
-      if (tokens.matches1AtIndex(index, _types.TokenType.name)) {
-        importedNames.add(tokens.identifierNameAtIndex(index));
+      if (tokens2.matches1AtIndex(index, _types.TokenType.name)) {
+        importedNames.add(tokens2.identifierNameAtIndex(index));
         index++;
-        if (tokens.matches1AtIndex(index, _types.TokenType.comma)) {
+        if (tokens2.matches1AtIndex(index, _types.TokenType.comma)) {
           index++;
         }
       }
-      if (tokens.matches1AtIndex(index, _types.TokenType.star)) {
+      if (tokens2.matches1AtIndex(index, _types.TokenType.star)) {
         index += 2;
-        importedNames.add(tokens.identifierNameAtIndex(index));
+        importedNames.add(tokens2.identifierNameAtIndex(index));
         index++;
       }
-      if (tokens.matches1AtIndex(index, _types.TokenType.braceL)) {
+      if (tokens2.matches1AtIndex(index, _types.TokenType.braceL)) {
         index++;
-        collectNamesForNamedImport(tokens, index, importedNames);
+        collectNamesForNamedImport(tokens2, index, importedNames);
       }
     }
-    function collectNamesForNamedImport(tokens, index, importedNames) {
+    function collectNamesForNamedImport(tokens2, index, importedNames) {
       while (true) {
-        if (tokens.matches1AtIndex(index, _types.TokenType.braceR)) {
+        if (tokens2.matches1AtIndex(index, _types.TokenType.braceR)) {
           return;
         }
-        const specifierInfo = _getImportExportSpecifierInfo2.default.call(void 0, tokens, index);
+        const specifierInfo = _getImportExportSpecifierInfo2.default.call(void 0, tokens2, index);
         index = specifierInfo.endIndex;
         if (!specifierInfo.isType) {
           importedNames.add(specifierInfo.rightName);
         }
-        if (tokens.matches2AtIndex(index, _types.TokenType.comma, _types.TokenType.braceR)) {
+        if (tokens2.matches2AtIndex(index, _types.TokenType.comma, _types.TokenType.braceR)) {
           return;
-        } else if (tokens.matches1AtIndex(index, _types.TokenType.braceR)) {
+        } else if (tokens2.matches1AtIndex(index, _types.TokenType.braceR)) {
           return;
-        } else if (tokens.matches1AtIndex(index, _types.TokenType.comma)) {
+        } else if (tokens2.matches1AtIndex(index, _types.TokenType.comma)) {
           index++;
         } else {
-          throw new Error(`Unexpected token: ${JSON.stringify(tokens.tokens[index])}`);
+          throw new Error(`Unexpected token: ${JSON.stringify(tokens2.tokens[index])}`);
         }
       }
     }
@@ -23630,8 +23630,8 @@ var require_dist2 = __commonJS({
     }
     exports2.transform = transform2;
     function getFormattedTokens(code, options) {
-      const tokens = getSucraseContext(code, options).tokenProcessor.tokens;
-      return _formatTokens2.default.call(void 0, code, tokens);
+      const tokens2 = getSucraseContext(code, options).tokenProcessor.tokens;
+      return _formatTokens2.default.call(void 0, code, tokens2);
     }
     exports2.getFormattedTokens = getFormattedTokens;
     function getSucraseContext(code, options) {
@@ -23640,13 +23640,13 @@ var require_dist2 = __commonJS({
       const isFlowEnabled = options.transforms.includes("flow");
       const disableESTransforms = options.disableESTransforms === true;
       const file = _parser.parse.call(void 0, code, isJSXEnabled, isTypeScriptEnabled, isFlowEnabled);
-      const tokens = file.tokens;
+      const tokens2 = file.tokens;
       const scopes = file.scopes;
-      const nameManager = new (0, _NameManager2.default)(code, tokens);
+      const nameManager = new (0, _NameManager2.default)(code, tokens2);
       const helperManager = new (0, _HelperManager.HelperManager)(nameManager);
       const tokenProcessor = new (0, _TokenProcessor2.default)(
         code,
-        tokens,
+        tokens2,
         isFlowEnabled,
         disableESTransforms,
         helperManager
@@ -25892,12 +25892,12 @@ var init_headers = __esm({
     clearSentinel = /* @__PURE__ */ Symbol("clear");
     APPEND_HEADERS = /* @__PURE__ */ new Set(["x-stainless-helper"]);
     appendHeaderValue = (existing, addition) => {
-      const tokens = existing ? existing.split(",").map((t) => t.trim()).filter(Boolean) : [];
+      const tokens2 = existing ? existing.split(",").map((t) => t.trim()).filter(Boolean) : [];
       for (const tok2 of addition.split(",").map((t) => t.trim())) {
-        if (tok2 && !tokens.includes(tok2))
-          tokens.push(tok2);
+        if (tok2 && !tokens2.includes(tok2))
+          tokens2.push(tok2);
       }
-      return tokens.join(", ");
+      return tokens2.join(", ");
     };
     buildHeaders = (newHeaders) => {
       const targetHeaders = new Headers();
@@ -30760,11 +30760,11 @@ var init_ToolError = __esm({
 function wellFormed(text) {
   return text.replace(LONE_SURROGATE_RE, "\uFFFD");
 }
-function oneLine(text, limit2 = FIELD_MAX) {
+function oneLine2(text, limit2 = FIELD_MAX) {
   return cutPoints(wellFormed(text).replace(CONTROL_RE, " ").trim(), limit2);
 }
 function logSafe(name) {
-  return oneLine(name, LOG_MAX);
+  return oneLine2(name, LOG_MAX);
 }
 function quotedName(name) {
   return logSafe(name).replace(/[' ]+/g, " ").trim();
@@ -36077,11 +36077,11 @@ var init_parser = __esm({
     isTruncatedLiteral = (word, rest) => LITERALS.some((literal) => literal !== word && literal.startsWith(word)) && [...rest].every(isWhitespace);
     tokenize = (input2) => {
       let current = 0;
-      let tokens = [];
+      let tokens2 = [];
       while (current < input2.length) {
         let char = input2[current];
         if (char === "{") {
-          tokens.push({
+          tokens2.push({
             type: "brace",
             value: "{"
           });
@@ -36089,7 +36089,7 @@ var init_parser = __esm({
           continue;
         }
         if (char === "}") {
-          tokens.push({
+          tokens2.push({
             type: "brace",
             value: "}"
           });
@@ -36097,7 +36097,7 @@ var init_parser = __esm({
           continue;
         }
         if (char === "[") {
-          tokens.push({
+          tokens2.push({
             type: "paren",
             value: "["
           });
@@ -36105,7 +36105,7 @@ var init_parser = __esm({
           continue;
         }
         if (char === "]") {
-          tokens.push({
+          tokens2.push({
             type: "paren",
             value: "]"
           });
@@ -36113,7 +36113,7 @@ var init_parser = __esm({
           continue;
         }
         if (char === ":") {
-          tokens.push({
+          tokens2.push({
             type: "separator",
             value: ":"
           });
@@ -36121,7 +36121,7 @@ var init_parser = __esm({
           continue;
         }
         if (char === ",") {
-          tokens.push({
+          tokens2.push({
             type: "delimiter",
             value: ","
           });
@@ -36151,7 +36151,7 @@ var init_parser = __esm({
           if (danglingQuote) {
             current = input2.length;
           } else {
-            tokens.push({
+            tokens2.push({
               type: "string",
               value: input2.slice(start, end)
             });
@@ -36176,7 +36176,7 @@ var init_parser = __esm({
             value += char;
             char = input2[++current];
           }
-          tokens.push({
+          tokens2.push({
             type: "number",
             value,
             unterminated: current === input2.length
@@ -36194,7 +36194,7 @@ var init_parser = __esm({
             char = input2[++current];
           }
           if (LITERALS.includes(value)) {
-            tokens.push({
+            tokens2.push({
               type: "name",
               value
             });
@@ -36205,11 +36205,11 @@ var init_parser = __esm({
         }
         return null;
       }
-      return tokens;
+      return tokens2;
     };
-    strip = (tokens) => {
+    strip = (tokens2) => {
       let open = [];
-      for (const token of tokens) {
+      for (const token of tokens2) {
         if (token.type === "brace" || token.type === "paren") {
           if (token.value === "{" || token.value === "[") {
             open.push(token.value);
@@ -36219,10 +36219,10 @@ var init_parser = __esm({
         }
       }
       let innermostOpenBracket = open[open.length - 1];
-      let length = tokens.length;
+      let length = tokens2.length;
       let JSON_NUMBER = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][-+]?[0-9]+)?$/;
       while (length > 0) {
-        let lastToken = tokens[length - 1];
+        let lastToken = tokens2[length - 1];
         switch (lastToken.type) {
           case "separator":
             length--;
@@ -36234,7 +36234,7 @@ var init_parser = __esm({
             }
             break;
           case "string":
-            let tokenBeforeTheLastToken = tokens[length - 2];
+            let tokenBeforeTheLastToken = tokens2[length - 2];
             if (innermostOpenBracket === "{" && (tokenBeforeTheLastToken?.type === "delimiter" || tokenBeforeTheLastToken?.type === "brace" && tokenBeforeTheLastToken.value === "{")) {
               length--;
               continue;
@@ -36246,11 +36246,11 @@ var init_parser = __esm({
         }
         break;
       }
-      return tokens.slice(0, length);
+      return tokens2.slice(0, length);
     };
-    unstrip = (tokens) => {
+    unstrip = (tokens2) => {
       let tail = [];
-      for (const token of tokens) {
+      for (const token of tokens2) {
         if (token.type !== "brace" && token.type !== "paren") {
           continue;
         }
@@ -36265,25 +36265,25 @@ var init_parser = __esm({
       if (tail.length > 0) {
         tail.reverse().map((item) => {
           if (item === "}") {
-            tokens.push({
+            tokens2.push({
               type: "brace",
               value: "}"
             });
           } else if (item === "]") {
-            tokens.push({
+            tokens2.push({
               type: "paren",
               value: "]"
             });
           }
         });
       }
-      return tokens;
+      return tokens2;
     };
     isScalar = (token) => token?.type === "string" || token?.type === "number" || token?.type === "name";
-    generate = (tokens) => {
+    generate = (tokens2) => {
       let output2 = "";
-      tokens.map((token, index) => {
-        if (isScalar(tokens[index - 1]) && isScalar(token)) {
+      tokens2.map((token, index) => {
+        if (isScalar(tokens2[index - 1]) && isScalar(token)) {
           output2 += " ";
         }
         switch (token.type) {
@@ -36298,8 +36298,8 @@ var init_parser = __esm({
       return output2;
     };
     partialParse = (input2) => {
-      const tokens = tokenize(input2);
-      const completed = tokens && unstrip(strip(tokens));
+      const tokens2 = tokenize(input2);
+      const completed = tokens2 && unstrip(strip(tokens2));
       return JSON.parse(completed ? generate(completed) : input2);
     };
   }
@@ -56477,7 +56477,7 @@ When asked to build or edit code:
    * on every request of every turn. Volatile facts travel in the user turn instead.
    */
   static buildCliSystemPrompt(extraSections = []) {
-    return `You are Otto, the coding agent of Inertia CLI. You work in the user's local repository through tools: you read and change files and run commands there.
+    return `You are Inertia, a coding agent working in the user's terminal (Inertia CLI). You work in the user's local repository through tools: you read and change files and run commands there.
 ${INERTIA_CREATOR_FACT}
 
 ## How to work
@@ -58154,23 +58154,27 @@ function scanMemoryContent(content) {
   return void 0;
 }
 var MemoryStore = class {
-  constructor(sandbox, limits = MEMORY_LIMITS) {
+  constructor(sandbox, limits = MEMORY_LIMITS, userBackend) {
     this.sandbox = sandbox;
     this.limits = limits;
+    this.userBackend = userBackend;
   }
   sandbox;
   limits;
+  userBackend;
   async read(target) {
     let raw = "";
     try {
-      raw = await this.sandbox.readFile(FILES[target]);
+      raw = target === "user" && this.userBackend ? await this.userBackend.read() : await this.sandbox.readFile(FILES[target]);
     } catch {
       return [];
     }
     return raw.split(MEMORY_ENTRY_DELIMITER).map((e) => e.trim()).filter(Boolean);
   }
   async write(target, entries) {
-    await this.sandbox.writeFile(FILES[target], entries.join(MEMORY_ENTRY_DELIMITER) + (entries.length ? "\n" : ""));
+    const text = entries.join(MEMORY_ENTRY_DELIMITER) + (entries.length ? "\n" : "");
+    if (target === "user" && this.userBackend) await this.userBackend.write(text);
+    else await this.sandbox.writeFile(FILES[target], text);
   }
   usage(target, entries) {
     return `${size(entries)}/${this.limits[target]} chars, ${entries.length} entries`;
@@ -58891,6 +58895,242 @@ function classifyApproval(mode, toolName2, args) {
   return void 0;
 }
 
+// ../../packages/agent-core/src/tool-tiers.ts
+var CORE_TOOL_NAMES = /* @__PURE__ */ new Set([
+  "list_files",
+  "read_file",
+  "write_file",
+  "edit_file",
+  "delete_file",
+  "search_files",
+  "run_command",
+  "memory",
+  "skills_list",
+  "skills_search",
+  "skills_read",
+  "check_app"
+]);
+var TOOL_SEARCH_NAME = "tool_search";
+function oneLine(description) {
+  const first = description.replace(/\s+/g, " ").trim().split(/(?<=\.)\s/)[0] || description;
+  return first.length > 110 ? first.slice(0, 107) + "..." : first;
+}
+function deferredToolIndex(deferred) {
+  if (deferred.length === 0) return "";
+  const lines = deferred.map((d) => `- ${d.function.name}: ${oneLine(d.function.description || "")}`);
+  return [
+    "### MORE TOOLS (load on demand)",
+    `These tools exist but are not loaded yet. To use one, first call \`${TOOL_SEARCH_NAME}\` with its name (or a few keywords); it is then available from your next step.`,
+    ...lines
+  ].join("\n");
+}
+var ToolTiers = class {
+  constructor(definitions, core = CORE_TOOL_NAMES) {
+    this.core = core;
+    this.all = definitions;
+  }
+  core;
+  loaded = /* @__PURE__ */ new Set();
+  all;
+  isDeferred(name) {
+    return name !== TOOL_SEARCH_NAME && !this.core.has(name) && !this.loaded.has(name) && this.all.some((d) => d.function.name === name);
+  }
+  deferred() {
+    return this.all.filter((d) => this.isDeferred(d.function.name));
+  }
+  /** Definitions to send now: core + loaded, in the original stable order, then tool_search. */
+  active() {
+    const out = this.all.filter((d) => !this.isDeferred(d.function.name));
+    if (this.deferred().length > 0 || this.loaded.size > 0) out.push(toolSearchDefinition());
+    return out;
+  }
+  /** Load tools by name; returns the names newly loaded. */
+  load(names) {
+    const added = [];
+    for (const n of names) {
+      if (this.isDeferred(n)) {
+        this.loaded.add(n);
+        added.push(n);
+      }
+    }
+    return added;
+  }
+  /** Match a query against deferred tools ("select:a,b" for exact names, else keywords). */
+  search(query, limit2 = 5) {
+    const pool = this.deferred();
+    const q = query.trim();
+    if (/^select:/i.test(q)) {
+      const want = new Set(q.slice(7).split(",").map((s) => s.trim()).filter(Boolean));
+      return pool.filter((d) => want.has(d.function.name));
+    }
+    const exact = pool.filter((d) => d.function.name === q);
+    if (exact.length) return exact;
+    const terms = q.toLowerCase().split(/[\s,]+/).filter((t) => t.length > 1);
+    if (!terms.length) return [];
+    return pool.map((d) => {
+      const hay = `${d.function.name.replace(/_/g, " ")} ${d.function.description}`.toLowerCase();
+      const score = terms.reduce((n, t) => n + (d.function.name.toLowerCase().includes(t) ? 3 : 0) + (hay.includes(t) ? 1 : 0), 0);
+      return { d, score };
+    }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, limit2).map((x) => x.d);
+  }
+  /** The tool_search tool, bound to this tier set. */
+  tool() {
+    return {
+      definition: toolSearchDefinition(),
+      readOnly: true,
+      handler: async (args) => {
+        const query = String(args.query ?? "").trim();
+        if (!query) return { success: false, output: "", error: 'Give a tool name or a few keywords in "query".' };
+        const found = this.search(query);
+        if (found.length === 0) {
+          const names = this.deferred().map((d) => d.function.name);
+          return names.length ? `No tool matches "${query}". Not-yet-loaded tools: ${names.join(", ")}.` : "All tools are already loaded.";
+        }
+        const added = this.load(found.map((d) => d.function.name));
+        return [
+          `Loaded ${added.length} tool${added.length === 1 ? "" : "s"}; call ${added.length === 1 ? "it" : "them"} from your next step:`,
+          ...found.map((d) => `- ${d.function.name}: ${d.function.description}`)
+        ].join("\n");
+      }
+    };
+  }
+};
+function toolSearchDefinition() {
+  return {
+    type: "function",
+    function: {
+      name: TOOL_SEARCH_NAME,
+      description: 'Load tools listed under "MORE TOOLS" so you can call them. Pass a tool name, "select:name1,name2", or keywords.',
+      parameters: {
+        type: "object",
+        properties: { query: { type: "string", description: 'Tool name(s) or keywords, e.g. "web_search" or "select:fetch_url,web_search".' } },
+        required: ["query"]
+      }
+    }
+  };
+}
+
+// ../../packages/agent-core/src/verification-gate.ts
+var CODE_FILE = /\.(c|cc|cpp|cs|cjs|css|dart|ex|exs|go|h|hpp|java|js|jsx|json|kt|kts|lua|m|mjs|mts|php|py|rb|rs|sass|scala|scss|sh|sql|svelte|swift|toml|ts|tsx|vue|ya?ml|zig)$/i;
+var NOT_CODE = /(^|\/)(README|CHANGELOG|LICENSE|NOTICE)[^/]*$|\.(md|mdx|txt|rst)$|(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock)$/i;
+var VERIFY_COMMAND = /\b(test|tests|vitest|jest|mocha|ava|pytest|tox|nox|unittest|rspec|minitest|phpunit|pest|go\s+(test|vet|build)|cargo\s+(test|check|build|clippy|nextest)|tsc|typecheck|type-check|lint|eslint|biome|ruff|flake8|mypy|pyright|black\s+--check|prettier\s+--check|build|compile|make(\s+check)?|gradle|gradlew|mvn|dotnet\s+(test|build)|swift\s+(test|build)|xcodebuild|flutter\s+(test|analyze)|deno\s+(test|check|lint)|bun\s+test|node\s+--test|tsx\s+--test|check)\b/i;
+function newVerificationState() {
+  return { mutatedFiles: /* @__PURE__ */ new Set(), lastMutation: -1, lastCheck: -1, lastCheckOk: false, demands: 0 };
+}
+function isCodeFile(path18) {
+  return CODE_FILE.test(path18) && !NOT_CODE.test(path18);
+}
+function observeForVerification(state, name, args, success, step) {
+  if ((name === "write_file" || name === "edit_file" || name === "delete_file") && success && typeof args.path === "string" && isCodeFile(args.path)) {
+    state.mutatedFiles.add(args.path.replace(/^\.\//, ""));
+    state.lastMutation = step;
+    return;
+  }
+  if (name === "run_tests" || name === "check_app" || name === "run_command" && typeof args.command === "string" && VERIFY_COMMAND.test(args.command)) {
+    state.lastCheck = step;
+    state.lastCheckOk = success;
+  }
+}
+function verificationDemand(state, maxDemands = 2) {
+  if (state.lastMutation < 0 || state.demands >= maxDemands) return void 0;
+  const files = [...state.mutatedFiles].slice(-6).join(", ");
+  const unchecked = state.lastCheck < state.lastMutation;
+  const failed = !unchecked && !state.lastCheckOk;
+  if (!unchecked && !failed) return void 0;
+  if (state.demands >= 1 && !failed && state.lastCheck < 0) return void 0;
+  state.demands++;
+  if (unchecked) {
+    return `[Verification gate] You changed code (${files}) and nothing has checked it since. Before you finish, run the narrowest check that covers the change (the relevant tests, typecheck, lint or build \u2014 see the project's instructions and package scripts) and fix what it reports. If this project has no way to check it, say so plainly in your final reply instead of implying it works.`;
+  }
+  return `[Verification gate] The last check failed. Fix the cause and run it again, or, if the failure is unrelated to your change or can't be fixed here, say exactly what is still failing in your final reply.`;
+}
+
+// ../../packages/agent-core/src/git-guard.ts
+function splitShell(line) {
+  const out = [];
+  let cur = "";
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      cur += c;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      quote = c;
+      cur += c;
+      continue;
+    }
+    if (c === ";" || c === "\n" || c === "|" || c === "&" || c === "(" || c === ")" || c === "`") {
+      if (cur.trim()) out.push(cur.trim());
+      cur = "";
+      continue;
+    }
+    if (c === "$" && line[i + 1] === "(") {
+      if (cur.trim()) out.push(cur.trim());
+      cur = "";
+      i++;
+      continue;
+    }
+    cur += c;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function tokens(cmd) {
+  return (cmd.match(/"[^"]*"|'[^']*'|\S+/g) || []).map((t) => t.replace(/^["']|["']$/g, ""));
+}
+var WRAPPERS = /* @__PURE__ */ new Set(["sudo", "env", "time", "nohup", "timeout", "nice", "command", "exec", "xargs"]);
+function findDestructiveGit(line) {
+  const hits = [];
+  for (const simple of splitShell(line)) {
+    let t = tokens(simple);
+    if ((t[0] === "bash" || t[0] === "sh" || t[0] === "zsh") && t[1] === "-c" && t[2]) {
+      hits.push(...findDestructiveGit(t.slice(2).join(" ")));
+      continue;
+    }
+    if (t[0] === "eval") {
+      hits.push(...findDestructiveGit(t.slice(1).join(" ")));
+      continue;
+    }
+    while (t.length && (WRAPPERS.has(t[0]) || /^[A-Z_][A-Z0-9_]*=/.test(t[0]) || /^\d+(\.\d+)?[smhd]?$/.test(t[0]) || t[0].startsWith("-") && t.length > 1)) t = t.slice(1);
+    if (t[0] !== "git") continue;
+    let i = 1;
+    while (i < t.length && t[i].startsWith("-")) i += t[i] === "-C" || t[i] === "-c" ? 2 : 1;
+    const sub = t[i];
+    const rest = t.slice(i + 1);
+    const has2 = (...f) => rest.some((a) => f.includes(a));
+    const hasShort = (letter) => rest.some((a) => /^-[a-zA-Z]+$/.test(a) && a.includes(letter));
+    const dryRun = has2("-n", "--dry-run") || hasShort("n");
+    switch (sub) {
+      case "reset":
+        if (has2("--hard", "--merge", "--keep")) hits.push({ command: simple, why: "git reset --hard discards every uncommitted change" });
+        break;
+      case "checkout":
+        if (has2("--", ".", "-f", "--force") || rest.includes("-p")) hits.push({ command: simple, why: "git checkout of paths overwrites uncommitted changes in those files" });
+        break;
+      case "restore":
+        if (!has2("--staged", "-S") || has2("--worktree", "-W")) hits.push({ command: simple, why: "git restore overwrites uncommitted changes in the working tree" });
+        break;
+      case "clean":
+        if (!dryRun && (has2("-f", "--force") || hasShort("f"))) hits.push({ command: simple, why: "git clean -f deletes untracked files permanently" });
+        break;
+      case "stash":
+        if (rest[0] === "drop" || rest[0] === "clear") hits.push({ command: simple, why: `git stash ${rest[0]} deletes saved work` });
+        break;
+      case "switch":
+        if (has2("-f", "--force", "--discard-changes")) hits.push({ command: simple, why: "git switch --discard-changes throws away uncommitted changes" });
+        break;
+    }
+  }
+  return hits;
+}
+function gitGuardMessage(hits, dirty) {
+  const files = dirty.split("\n").filter(Boolean);
+  return `Blocked: \`${hits[0].command}\` \u2014 ${hits[0].why}, and this repository has ${files.length} uncommitted change${files.length === 1 ? "" : "s"} (${files.slice(0, 5).map((l) => l.slice(3)).join(", ")}${files.length > 5 ? ", \u2026" : ""}) that have no other copy. Undo your own edits with edit_file/write_file instead, or ask the user to run this themselves if they really want to discard the changes.`;
+}
+
 // ../../packages/agent-core/src/economy.ts
 var import_node_crypto = require("node:crypto");
 var ECONOMY_DEFAULTS = {
@@ -59103,11 +59343,45 @@ function collapseRepetitiveLines(text, minRun = 4) {
   }
   return out.join("\n");
 }
-function shapeObservation(name, text, maxChars, stats) {
+function compactRoutineOutput(command, text) {
+  const cmd = command.trim();
+  if (/^git\s+status(\s|$)/.test(cmd) && !/--porcelain|-s\b|--short/.test(cmd)) {
+    return text.split("\n").filter((l) => !/^\s+\(use "git [^"]*"[^)]*\)\s*$/.test(l) && !/^\s*\(use "git /.test(l)).join("\n");
+  }
+  if (/^git\s+log(\s|$)/.test(cmd) && !/--(format|pretty|oneline)|\s-p\b|--patch|--stat/.test(cmd)) {
+    const out = [];
+    let header = "";
+    for (const line of text.split("\n")) {
+      const c = /^commit ([0-9a-f]{7,40})(.*)$/.exec(line);
+      if (c) {
+        header = `${c[1].slice(0, 12)}${c[2]}`;
+        continue;
+      }
+      const a = /^Author:\s+(.*)$/.exec(line);
+      if (a) {
+        header += ` \xB7 ${a[1]}`;
+        continue;
+      }
+      const d = /^Date:\s+(.*)$/.exec(line);
+      if (d) {
+        out.push(`${header} \xB7 ${d[1].trim()}`);
+        continue;
+      }
+      if (/^\s*$/.test(line)) continue;
+      out.push(line.replace(/^ {4}/, "  "));
+    }
+    return out.join("\n");
+  }
+  return text;
+}
+function shapeObservation(name, text, maxChars, stats, rawArgs) {
   if (!text) return text;
   let out = text;
   if (name === "list_files") out = compactListing(text) ?? text;
-  else if (SHELL_TOOLS.has(name)) out = collapseRepetitiveLines(text);
+  else if (SHELL_TOOLS.has(name)) {
+    const command = typeof parseArgs(rawArgs).command === "string" ? String(parseArgs(rawArgs).command) : "";
+    out = collapseRepetitiveLines(compactRoutineOutput(command, text));
+  }
   if (out.length < text.length) stats.truncatedChars += text.length - out.length;
   return capCommandOutput(name, out, maxChars, stats);
 }
@@ -59174,7 +59448,7 @@ var AgentExecutionLoop = class {
     }
     if (config.enableMemory !== false) {
       try {
-        const store = new MemoryStore(this.sandbox);
+        const store = new MemoryStore(this.sandbox, void 0, config.userMemory);
         this.executor.registerTool(createMemoryTool(store));
         const snapshot = await store.snapshot();
         promptSections.push(
@@ -59187,6 +59461,15 @@ var AgentExecutionLoop = class {
     for (const tool of config.extraTools || []) this.executor.registerTool(tool);
     const excluded = new Set(config.excludeTools || []);
     const toolDefinitions = this.executor.getToolDefinitions().filter((t) => !excluded.has(t.function.name));
+    const tiers = config.toolTiers ? new ToolTiers(toolDefinitions) : void 0;
+    if (tiers) {
+      this.executor.registerTool(tiers.tool());
+      const index = deferredToolIndex(tiers.deferred());
+      if (index) promptSections.push(index);
+    }
+    const activeTools = () => tiers ? tiers.active() : toolDefinitions;
+    const verification = newVerificationState();
+    let toolStep = 0;
     const plan = config.planner === "heuristic" ? config.promptProfile === "cli" ? AgentPlanner.generateCliPlan(config.prompt) : AgentPlanner.generateInitialPlan(config.prompt) : await AgentPlanner.generateDynamicPlan(this.provider, config.prompt, config.model);
     await onEvent({ id: evtId("plan"), run_id: config.runId, type: "plan_update", timestamp: (/* @__PURE__ */ new Date()).toISOString(), payload: { steps: plan } });
     if (plan[0]) plan[0].status = "in_progress";
@@ -59203,6 +59486,7 @@ var AgentExecutionLoop = class {
     const gate = async (call) => {
       const name = call.function.name;
       if (excluded.has(name)) return { kind: "blocked", reason: `Tool "${name}" is not available in this environment.` };
+      if (tiers?.isDeferred(name)) tiers.load([name]);
       const verdict = repeatGuard.observe(name, call.function.arguments, this.isRepeatable(name));
       if (verdict?.kind === "stop") return { kind: "stop", verdict };
       const policy = evaluateToolPolicy(config.toolPolicy, name);
@@ -59243,6 +59527,13 @@ var AgentExecutionLoop = class {
           payload: { approval_id: approvalId, approved }
         });
         if (!approved) return { kind: "blocked", reason: `The user did not approve: ${approval.description}. Do not retry it; continue without it or ask the user.` };
+      }
+      if (config.gitGuard !== false && name === "run_command" && typeof args.command === "string") {
+        const hits = findDestructiveGit(args.command);
+        if (hits.length) {
+          const status = await this.sandbox.runCommand("git status --porcelain").catch(() => void 0);
+          if (status && status.exitCode === 0 && status.stdout.trim()) return { kind: "blocked", reason: gitGuardMessage(hits, status.stdout) };
+        }
       }
       if (config.beforeToolCall) {
         const hook = await config.beforeToolCall({ runId: config.runId, toolName: name, toolCallId: call.id, args });
@@ -59308,7 +59599,7 @@ ${outcome.note}` };
           optimizedMessages = AgentContextBuilder.optimizeContext(messages, config.contextBudget);
         }
         requests++;
-        for await (const chunk of this.provider.streamChat(optimizedMessages, toolDefinitions, config.model, { signal: config.abortSignal, cacheKey: config.conversationId })) {
+        for await (const chunk of this.provider.streamChat(optimizedMessages, activeTools(), config.model, { signal: config.abortSignal, cacheKey: config.conversationId })) {
           if (config.abortSignal?.aborted) break;
           if (chunk.thought) {
             await onEvent({ id: evtId("th"), run_id: config.runId, type: "thought", timestamp: (/* @__PURE__ */ new Date()).toISOString(), payload: { thought: chunk.thought } });
@@ -59377,6 +59668,14 @@ ${outcome.note}` };
       } else if (textBuffer.trim()) {
         messages.push({ role: "assistant", content: textBuffer, provider_state: providerState });
       }
+      if (calls.length === 0 && !stopReason && config.verificationGate && iteration < maxIterations) {
+        const demand = verificationDemand(verification);
+        if (demand) {
+          messages.push({ role: "user", content: demand });
+          await onEvent({ id: evtId("verify"), run_id: config.runId, type: "status", timestamp: (/* @__PURE__ */ new Date()).toISOString(), payload: { status: "running", summary: "Verifying the change before finishing" } });
+          continue;
+        }
+      }
       if (calls.length === 0 || stopReason) break;
       const outcomes = [];
       for (const call of calls) outcomes.push(await gate(call));
@@ -59410,8 +59709,16 @@ ${r.output}` : ""}`, MAX_TRANSCRIPT_TOOL_OUTPUT);
             content = pointer;
             dedupedRead = true;
           } else {
-            content = shapeObservation(name, content, economy.maxCommandOutputChars, economyStats);
+            content = shapeObservation(name, content, economy.maxCommandOutputChars, economyStats, calls[k].function.arguments);
           }
+        }
+        if (outcomes[k].kind === "run") {
+          let parsed = {};
+          try {
+            parsed = JSON.parse(calls[k].function.arguments || "{}");
+          } catch {
+          }
+          observeForVerification(verification, name, parsed, r.success, ++toolStep);
         }
         const message = { role: "tool", name, tool_call_id: calls[k].id, content };
         messages.push(message);
@@ -59456,6 +59763,8 @@ ${stopReason}` : stopReason;
       uncachedCostUsd: Number(uncachedCostUsd.toFixed(6)),
       requests,
       economy: economy ? economyStats : void 0,
+      toolsLoaded: tiers ? toolDefinitions.map((d) => d.function.name).filter((n) => !tiers.isDeferred(n) && !CORE_TOOL_NAMES.has(n)) : void 0,
+      verificationDemands: config.verificationGate ? verification.demands : void 0,
       previewUrl,
       finalMessage: finalAssistantText || "The agent finished without writing a reply.",
       plan,
@@ -59548,10 +59857,12 @@ var MODEL_PRICING = {
   }
 };
 var DEFAULT_PRICING = { promptPer1k: 2e-3, completionPer1k: 8e-3 };
+var FREE_PRICING = { promptPer1k: 0, completionPer1k: 0, cacheReadPer1k: 0, cacheWritePer1k: 0 };
 var PricingCalculator = class {
   /** Pricing for a model id, accepting `vendor/model` and dotted versions (OpenRouter style). */
   static pricingFor(model) {
     if (!model) return DEFAULT_PRICING;
+    if (/:free$/i.test(model)) return FREE_PRICING;
     if (MODEL_PRICING[model]) return MODEL_PRICING[model];
     const bare = model.includes("/") ? model.split("/").pop() : model;
     const dashed = bare.replace(/(\d)\.(\d)/g, "$1-$2").replace(/:.*$/, "");
@@ -61881,16 +62192,17 @@ var COMMANDS = [
   // Agent
   { name: "plan", args: "[task]", description: "Write a Markdown plan to .inertia/plans/ without executing", category: "Agent" },
   { name: "skills", args: "[search text]", description: "List or search SKILL.md playbooks", category: "Agent" },
-  { name: "memory", description: "Show Otto's persistent MEMORY.md and USER.md", category: "Agent" },
-  { name: "tools", description: "List the tools Otto can use (built-in + MCP)", category: "Agent" },
+  { name: "memory", description: "Show Inertia's persistent MEMORY.md and USER.md", category: "Agent" },
+  { name: "tools", description: "List the tools Inertia can use (built-in + MCP)", category: "Agent" },
   { name: "mcp", description: "Inspect connected MCP servers and tools", category: "Agent" },
   // Configuration
   { name: "model", args: "[name]", description: "View or switch the model (--session to not persist)", category: "Configuration" },
-  { name: "approval", aliases: ["approvals"], args: "[off|destructive|all-writes]", description: "Set when Otto asks before acting", category: "Configuration" },
+  { name: "approval", aliases: ["approvals"], args: "[off|destructive|all-writes]", description: "Set when Inertia asks before acting", category: "Configuration" },
   { name: "yolo", description: "Toggle approvals off for this session", category: "Configuration" },
   { name: "verbose", description: "Toggle showing tool arguments and output", category: "Configuration" },
   { name: "setup", description: "Run the provider / key / model wizard", category: "Configuration" },
-  { name: "economy", aliases: ["eco"], args: "[off|balanced|max]", description: "Token economy mode (how hard Otto saves tokens)", category: "Configuration" },
+  { name: "verify", args: "[on|off]", description: '"Done means checked": run a test/typecheck/build after code edits before finishing', category: "Configuration" },
+  { name: "economy", aliases: ["eco"], args: "[off|balanced|max]", description: "Token economy mode (how hard Inertia saves tokens)", category: "Configuration" },
   // Info
   { name: "status", description: "Session, model, tokens and cost", category: "Info" },
   { name: "cost", aliases: ["stats", "usage", "savings"], description: "Token economy ledger: cache hit rate, cost and savings", category: "Info" },
@@ -62371,6 +62683,8 @@ function economyRunConfig(mode, provider = "", model = "") {
     planner: "heuristic",
     promptProfile: "cli",
     excludeTools: CLI_EXCLUDED_TOOLS,
+    // Rare tools and every MCP tool are listed by name and loaded on demand.
+    toolTiers: true,
     economy: { enabled: true, ...pricing }
   };
   const uncached = pricing.cacheReadRatio >= 0.9;
@@ -62435,6 +62749,8 @@ function turnEconomyLine(summary) {
   const kept = e ? e.maskedChars + e.dedupedChars + e.truncatedChars : 0;
   if (kept > 0) bits.push(`${tok(kept)} kept out of context`);
   if (summary.requests) bits.push(`${summary.requests} request${summary.requests === 1 ? "" : "s"}`);
+  if (summary.toolsLoaded?.length) bits.push(`loaded ${summary.toolsLoaded.join(", ")}`);
+  if (summary.verificationDemands) bits.push("verified before finishing");
   return bits.length ? UI.dim(`  economy: ${bits.join("  \xB7  ")}`) : void 0;
 }
 function economyReport(session, config, model) {
@@ -62687,9 +63003,9 @@ var CliRuntime = class {
     const isGreeting = !this.quiet && /^(hi|hello|hey|greetings|howdy|good\s+(morning|afternoon|evening)|sup|yo)[\s!.]*$/i.test(trimmed);
     const isAbout = !this.quiet && /^(who are you|what can you do|help me|what is this|what are you)[\s?!.]*$/i.test(trimmed);
     if (isGreeting) {
-      const greetingMsg = "Hey! I'm Otto, your Inertia autonomous software engineer.\n\nI'm ready to write code, plan features, run commands, or inspect this workspace. What would you like to build or work on today?";
+      const greetingMsg = "Hey! I'm Inertia, your autonomous software engineer.\n\nI'm ready to write code, plan features, run commands, or inspect this workspace. What would you like to build or work on today?";
       console.log(`
-  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} \u276F
+  ${UI.bolt()} ${UI.bold(UI.cyan("Inertia"))} \u276F
 `);
       console.log(`  ${greetingMsg}
 `);
@@ -62706,9 +63022,9 @@ var CliRuntime = class {
       };
     }
     if (isAbout) {
-      const aboutMsg = "I'm **Inertia (Otto)**, an autonomous software engineer in your terminal.\n\nHere is what I can do directly in your workspace:\n- **Build & Refactor**: Write files, add endpoints, or build whole apps\n- **Terminal & Tests**: Run bash commands, install packages, and fix failing tests\n- **Checkpoints**: Every turn creates a snapshot \u2014 run `/diff` or `/rollback` anytime\n- **Approvals**: I ask permission before destructive actions or file deletions\n\nWhat would you like to work on?";
+      const aboutMsg = "I'm **Inertia**, an autonomous software engineer in your terminal.\n\nHere is what I can do directly in your workspace:\n- **Build & Refactor**: Write files, add endpoints, or build whole apps\n- **Terminal & Tests**: Run bash commands, install packages, and fix failing tests\n- **Checkpoints**: Every turn creates a snapshot \u2014 run `/diff` or `/rollback` anytime\n- **Approvals**: I ask permission before destructive actions or file deletions\n\nWhat would you like to work on?";
       console.log(`
-  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} \u276F
+  ${UI.bolt()} ${UI.bold(UI.cyan("Inertia"))} \u276F
 `);
       console.log(MarkdownRenderer.render(aboutMsg) + "\n");
       this.session.addTurn(recordedPrompt, aboutMsg, { inputTokens: 10, outputTokens: 60, costUsd: 0 });
@@ -62788,6 +63104,8 @@ var CliRuntime = class {
       extraContext: this.projectContextText(),
       model: overrideModel || this.sessionModel || this.config.model,
       ...economyRunConfig(economyMode(this.config), this.config.provider, overrideModel || this.sessionModel || this.config.model),
+      verificationGate: this.config.verify !== false,
+      gitGuard: this.config.gitGuard !== false,
       abortSignal: abortCtrl.signal,
       requestApproval: async (req) => {
         spinner.stop();
@@ -62883,7 +63201,7 @@ var CliRuntime = class {
             if (!isStreamingText) {
               spinner.stop();
               console.log(`
-  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} \u276F
+  ${UI.bolt()} ${UI.bold(UI.cyan("Inertia"))} \u276F
 `);
               isStreamingText = true;
             }
@@ -62935,7 +63253,7 @@ var CliRuntime = class {
       process.stdout.write("\n");
     } else if (summary.finalMessage && !this.quiet) {
       console.log(`
-  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} \u276F
+  ${UI.bolt()} ${UI.bold(UI.cyan("Inertia"))} \u276F
 `);
       console.log(MarkdownRenderer.render(summary.finalMessage) + "\n");
     }
@@ -62974,7 +63292,7 @@ async function runInteractiveSetupWizard() {
   console.log("\n" + UI.panel(
     "INERTIA INTERACTIVE SETUP WIZARD",
     [
-      UI.bold("Welcome to Inertia (Otto)!"),
+      UI.bold("Welcome to Inertia!"),
       UI.dim("Configure your AI model and provider step-by-step (Hermes & OpenClaw style).")
     ],
     { color: "cyan", badge: "STEP-BY-STEP SETUP" }
@@ -63131,7 +63449,7 @@ function sessionToMarkdown(s) {
     ""
   ];
   for (const t of data.turns) {
-    out.push(`## ${t.turn}. You`, "", t.prompt, "", `### Otto`, "", t.response || "_(no reply)_", "");
+    out.push(`## ${t.turn}. You`, "", t.prompt, "", `### Inertia`, "", t.response || "_(no reply)_", "");
   }
   return out.join("\n");
 }
@@ -63218,7 +63536,74 @@ function writeExport(session, file) {
   return target;
 }
 
+// src/agent/secrets.ts
+var PATTERNS = [
+  { kind: "OpenRouter API key", provider: "openrouter", re: /\bsk-or-v1-[A-Za-z0-9]{20,}/g },
+  { kind: "Anthropic API key", provider: "anthropic", re: /\bsk-ant-[A-Za-z0-9_-]{20,}/g },
+  { kind: "OpenAI API key", provider: "openai", re: /\bsk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}/g },
+  { kind: "Groq API key", provider: "groq", re: /\bgsk_[A-Za-z0-9]{20,}/g },
+  { kind: "Google API key", provider: "gemini", re: /\bAIza[0-9A-Za-z_-]{30,}/g },
+  { kind: "GitHub token", re: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{40,}/g },
+  { kind: "npm token", re: /\bnpm_[A-Za-z0-9]{30,}/g },
+  { kind: "AWS access key", re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
+  { kind: "Slack token", re: /\bxox[abposr]-[A-Za-z0-9-]{10,}/g },
+  { kind: "Stripe secret key", re: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}/g },
+  { kind: "private key", re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/g }
+];
+function maskSecret(value) {
+  if (value.length <= 12) return "****";
+  return `${value.slice(0, 8)}\u2026${value.slice(-4)}`;
+}
+function findSecrets(text) {
+  const hits = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const p of PATTERNS) {
+    for (const m of text.matchAll(p.re)) {
+      const value = m[0];
+      if (seen.has(value) || [...seen].some((s) => s.includes(value))) continue;
+      seen.add(value);
+      hits.push({ kind: p.kind, provider: p.provider, value, masked: maskSecret(value) });
+    }
+  }
+  return hits;
+}
+function redactSecrets(text) {
+  let out = text;
+  for (const h of findSecrets(text)) out = out.split(h.value).join(`[REDACTED ${h.kind}]`);
+  return out;
+}
+function parseTypedCliCommand(text, knownCommands) {
+  const m = /^\s*(?:(?:pnpm|npm|yarn)\s+(?:run\s+)?cli|npx\s+(?:-y\s+)?(?:@inertia_ai\/cli|inertia)|inertia_ai|inertia)\s+(.+)$/i.exec(text);
+  if (!m) return void 0;
+  const args = m[1].trim().split(/\s+/);
+  return knownCommands.has(args[0].toLowerCase()) ? args : void 0;
+}
+
 // src/commands/chat.ts
+var TERMINAL_TO_REPL = {
+  chat: "",
+  run: "",
+  resume: "/resume",
+  sessions: "/sessions",
+  session: "/sessions",
+  init: "/init",
+  doctor: "/status",
+  status: "/status",
+  config: "/setup",
+  models: "/model",
+  skills: "/skills",
+  memory: "/memory",
+  mcp: "/mcp",
+  diff: "/diff",
+  rollback: "/rollback",
+  undo: "/undo",
+  completion: "",
+  version: "/status",
+  update: "",
+  help: "/help",
+  cost: "/cost",
+  economy: "/economy"
+};
 var INIT_PROMPT = `Create or update AGENTS.md at the repository root so future AI agents (and humans) can work here productively.
 
 First inspect the repo: list files, read package manifests / build files, README, existing AGENTS.md / CLAUDE.md / .cursorrules, CI config, and a few representative source files.
@@ -63231,9 +63616,9 @@ AGENTS.md must contain, concisely (aim for under 150 lines):
 5. Gotchas: env vars, generated files, things that must not be edited, deploy notes.
 
 If AGENTS.md already exists, preserve human-written content and only improve or extend it. Only write AGENTS.md \u2014 change no other file. Finish with a two-line summary of what you wrote.`;
-var PLAN_SYSTEM = `You are Otto, Inertia's planning mode. Produce an implementation plan only \u2014 do NOT write code changes or claim to have done anything.
+var PLAN_SYSTEM = `You are Inertia in planning mode. Produce an implementation plan only \u2014 do NOT write code changes or claim to have done anything.
 Output Markdown with: a title (# ...), Goal, Context/Assumptions, numbered Steps (each with the files to touch and how to verify), Risks, and a Test plan. Be specific to this repository. Keep it tight.`;
-var COMPRESS_SYSTEM = `Summarise the conversation below between a user and Otto (an AI software engineer working in the user's repo) so the work can continue with less context.
+var COMPRESS_SYSTEM = `Summarise the conversation below between a user and Inertia (an AI software engineer working in the user's repo) so the work can continue with less context.
 Keep: the user's goals and preferences, decisions made, files created/changed and why, commands that worked, open problems and next steps. Drop pleasantries and verbose tool output. Use compact bullet points. Max ~400 words.`;
 function contextWindowFor(model) {
   const m = model.toLowerCase();
@@ -63363,6 +63748,11 @@ ${shellContextBlock(pendingShell)}
 </recent-shell-commands>`;
       pendingShell = [];
     }
+    const leaked = findSecrets(full);
+    if (leaked.length) {
+      full = redactSecrets(full);
+      console.log(UI.warn(`Redacted ${leaked.length} credential${leaked.length === 1 ? "" : "s"} (${[...new Set(leaked.map((h) => h.kind))].join(", ")}) from attached content before sending.`));
+    }
     lastSummary = await runtime.run(full, { displayPrompt: text });
   };
   const showHelp = (filter) => {
@@ -63419,9 +63809,34 @@ ${shellContextBlock(pendingShell)}
         const res = runBangShell(cmd, cwd);
         if (res.output.trim()) process.stdout.write(res.output.endsWith("\n") ? res.output : res.output + "\n");
         const mark = res.code === 0 ? UI.check() : UI.cross();
-        console.log(`  ${mark} ${UI.dim(`exit ${res.code} \u2014 output will be shared with Otto on your next message`)}`);
+        console.log(`  ${mark} ${UI.dim(`exit ${res.code} \u2014 output will be shared with Inertia on your next message`)}`);
         pendingShell.push(res);
         if (pendingShell.length > 5) pendingShell.shift();
+        continue;
+      }
+      const typedCli = parseTypedCliCommand(trimmed, new Set(Object.keys(TERMINAL_TO_REPL)));
+      if (typedCli) {
+        const [sub, a1, a2, a3] = typedCli;
+        if (sub.toLowerCase() === "config" && a1 === "set-key" && a2 && a3) {
+          ConfigManager.setKey(a2, a3);
+          if (a2.toLowerCase() === config.provider.toLowerCase()) config.keys[a2.toLowerCase()] = a3;
+          console.log(UI.success(`Saved the ${UI.bold(a2)} key (${findSecrets(a3)[0]?.masked ?? "hidden"}) to ${ConfigManager.getPath()}. It was not sent to the model.`));
+          if (a2.toLowerCase() !== config.provider.toLowerCase()) console.log(UI.dim(`  Current provider is ${config.provider}; switch with /model or /setup.`));
+          continue;
+        }
+        const equivalent = TERMINAL_TO_REPL[sub.toLowerCase()];
+        console.log(
+          UI.info(
+            `That's a terminal command, and you're already inside Inertia. ${equivalent ? `Use ${UI.yellow(equivalent)} here` : "Run it in your shell"}, or prefix it with ${UI.yellow("!")} to run it in a shell from here. Nothing was sent to the model.`
+          )
+        );
+        continue;
+      }
+      const secrets = findSecrets(trimmed);
+      if (secrets.length) {
+        const h = secrets[0];
+        console.log(UI.warn(`That message contains ${/^[AEIOU]/i.test(h.kind) ? "an" : "a"} ${h.kind} (${h.masked}). It was NOT sent to the model.`));
+        console.log(UI.dim(`  To save a key: ${h.provider ? `inertia config set-key ${h.provider} <key>` : "/setup"} in your terminal, or /setup here (input is hidden).`));
         continue;
       }
       if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
@@ -63594,11 +64009,11 @@ ${shellContextBlock(pendingShell)}
               continue;
             }
             console.log(`
-  ${UI.dim("btw")} ${UI.bold(UI.cyan("Otto"))} \u276F
+  ${UI.dim("btw")} ${UI.bold(UI.cyan("Inertia"))} \u276F
 `);
             await runtime.complete(
               [
-                { role: "system", content: "You are Otto, Inertia's coding agent. Answer this side question briefly from the conversation so far. You cannot run tools now." },
+                { role: "system", content: "You are Inertia, a coding agent. Answer this side question briefly from the conversation so far. You cannot run tools now." },
                 ...session.history.slice(-20),
                 { role: "user", content: cmdArgs }
               ],
@@ -63677,7 +64092,7 @@ ${shellContextBlock(pendingShell)}
             }
             const expanded = expandMentions(cmdArgs, cwd);
             console.log(`
-  ${UI.bolt()} ${UI.bold(UI.cyan("Otto"))} ${UI.dim("\xB7 plan mode (no changes)")} \u276F
+  ${UI.bolt()} ${UI.bold(UI.cyan("Inertia"))} ${UI.dim("\xB7 plan mode (no changes)")} \u276F
 `);
             const res = await runtime.complete(
               [
@@ -63813,12 +64228,24 @@ ${shellContextBlock(pendingShell)}
             if (yoloPrev === void 0) {
               yoloPrev = config.approvalMode;
               config.approvalMode = "off";
-              console.log(UI.warn(`YOLO on: Otto will not ask before risky actions this session. ${UI.dim("/yolo again to restore " + yoloPrev)}`));
+              console.log(UI.warn(`YOLO on: Inertia will not ask before risky actions this session. ${UI.dim("/yolo again to restore " + yoloPrev)}`));
             } else {
               config.approvalMode = yoloPrev;
               yoloPrev = void 0;
               console.log(UI.success(`YOLO off: approvals back to ${UI.bold(config.approvalMode)}.`));
             }
+            continue;
+          }
+          case "verify": {
+            const want = cmdArgs.trim().toLowerCase();
+            if (want && want !== "on" && want !== "off") {
+              console.log(UI.error("Usage: /verify [on|off]"));
+              continue;
+            }
+            const on = want ? want === "on" : config.verify === false;
+            config.verify = on;
+            ConfigManager.set("verify", on);
+            console.log(UI.success(on ? "Verification on: after changing code, Inertia runs a check before saying it is done." : "Verification off: Inertia may finish without running a check."));
             continue;
           }
           case "verbose":
@@ -63908,7 +64335,13 @@ async function runOneShotCommand(opts) {
   });
   try {
     const expanded = expandMentions(opts.prompt, cwd);
-    const summary = await runtime.run(expanded.prompt, { displayPrompt: opts.prompt });
+    let prompt = expanded.prompt;
+    const leaked = findSecrets(prompt);
+    if (leaked.length) {
+      prompt = redactSecrets(prompt);
+      process.stderr.write(UI.warn(`Redacted ${leaked.length} credential${leaked.length === 1 ? "" : "s"} (${[...new Set(leaked.map((h) => h.kind))].join(", ")}) before sending.`) + "\n");
+    }
+    const summary = await runtime.run(prompt, { displayPrompt: redactSecrets(opts.prompt) });
     const filesChanged = [...runtime.checkpoints.getLatest()?.files.keys() ?? []];
     if (opts.json) {
       const payload = { ok: summary.success, sessionId: session.id, filesChanged, ...summary };
@@ -64239,7 +64672,7 @@ async function installSkills(source) {
       console.log("\n" + UI.panel("SKILLS INSTALLED", installed, {
         color: "green",
         badge: `${installed.length}`,
-        footer: UI.dim(`in ${WORKSPACE_SKILLS}/ \u2014 review them: skills are instructions Otto will follow`)
+        footer: UI.dim(`in ${WORKSPACE_SKILLS}/ \u2014 review them: skills are instructions Inertia will follow`)
       }) + "\n");
     }
   } finally {
@@ -64701,7 +65134,7 @@ function runEconomyCommand(mode) {
 // src/index.ts
 var PACKAGE_NAME = "@inertia_ai/cli";
 function getVersion() {
-  if ("0.3.0") return "0.3.0";
+  if ("0.4.0") return "0.4.0";
   try {
     return JSON.parse(fs18.readFileSync(path17.join(__dirname, "..", "package.json"), "utf8")).version;
   } catch {
@@ -64729,7 +65162,7 @@ ${UI.bold("WORKSPACE:")}
 
 ${UI.bold("TOKEN ECONOMY:")}
   cost [id] [--all] [--json] Cache hit rate, cost, and what the economy saved
-  economy [off|balanced|max] Show or set how hard Otto saves tokens (default balanced)
+  economy [off|balanced|max] Show or set how hard Inertia saves tokens (default balanced)
 
 ${UI.bold("SETUP & EXTENSIONS:")}
   doctor, status [--json]    Check Node, git, provider keys, MCP and project context

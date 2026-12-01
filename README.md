@@ -25,7 +25,7 @@ Set the mode with `inertia economy balanced|max|off`, `--economy`, or `/economy`
 - **Every conversation is saved** to `~/.inertia/sessions/` — `inertia -c` continues the latest one in this folder, `inertia resume <n|id>` any other.
 - **Search all past sessions**: `inertia sessions search "jwt"` or `/search` in the REPL.
 - **Export** any session as Markdown: `/save`, `inertia sessions show <id>`.
-- **Persistent checkpoints**: every file Otto writes, edits *or deletes* is snapshotted to `~/.inertia/checkpoints/`, so `inertia diff` and `inertia rollback` work from a new terminal, after a crash, or days later. `inertia rollback list`, `inertia rollback #3` (undoes turn 3 and everything after it).
+- **Persistent checkpoints**: every file Inertia writes, edits *or deletes* is snapshotted to `~/.inertia/checkpoints/`, so `inertia diff` and `inertia rollback` work from a new terminal, after a crash, or days later. `inertia rollback list`, `inertia rollback #3` (undoes turn 3 and everything after it).
 
 ### Knows your project
 - Reads **AGENTS.md, INERTIA.md, CLAUDE.md, GEMINI.md, .cursorrules, .github/copilot-instructions.md** from the folder up to the git root and follows them.
@@ -54,7 +54,7 @@ Set the mode with `inertia economy balanced|max|off`, `--economy`, or `/economy`
 ### Also
 - **Human-in-the-loop approvals** (`off` · `destructive` · `all-writes`, `--yolo` for a session), denied automatically when there's no terminal to ask.
 - **Skills**: bundled + workspace `SKILL.md` playbooks; `inertia skills install <folder|git-url>`, `search`, `remove`, `new`.
-- **Memory**: `inertia memory show|set|user|clear` (the same `.inertia/memory/` files Otto's memory tool writes).
+- **Memory**: `inertia memory show|set|user|clear` (the same `.inertia/memory/` files Inertia's memory tool writes).
 - **11 providers with failover** (OpenRouter, Anthropic, OpenAI, Gemini, Groq, DeepSeek, Mistral, Together, Ollama, LM Studio, custom). `--base-url` / `INERTIA_BASE_URL` for any OpenAI-compatible endpoint.
 - **MCP servers**: `inertia mcp add|list|test|remove`.
 - **Profiles**: `--profile work` keeps fully separate state in `~/.inertia-work`.
